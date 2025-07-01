@@ -1,0 +1,73 @@
+Plano de Execução Finalizado
+
+  Tecnologias e Arquitetura:
+
+
+   * Ambiente: Nix Shell (shell.nix)
+   * Backend:
+       * Runtime: Node.js
+       * Framework: Express.js
+       * Banco de Dados: SQLite
+       * ORM: Prisma
+       * Padrão de Arquitetura: Observer
+   * Frontend:
+       * Framework: React (via Vite)
+       * Estilização: styled-components (CSS-in-JS)
+       * Roteamento: React Router
+
+  ---
+
+  Etapas do Desenvolvimento:
+
+  Fase 1: Configuração do Ambiente e Estrutura do Projeto (Inalterada)
+
+
+   1. Definir o Ambiente com Nix: Criar o shell.nix com nodejs e npm.
+   2. Inicializar o Projeto: Criar as pastas backend e frontend.
+   3. Configurar o Backend: Inicializar o projeto Node.js, instalar dependências (express, prisma, etc.), e configurar
+      o Prisma para SQLite.
+   4. Modelagem e Migração do Banco de Dados: Definir o schema e executar prisma migrate dev.
+
+  Fase 2: Desenvolvimento do Backend (Inalterada)
+
+
+   1. Implementar o Padrão Observer: Criar a estrutura Subject/Observer para desacoplar eventos (ex: InventoryObserver,
+      LoggingObserver).
+   2. Criar os Serviços e Endpoints da API: Desenvolver a lógica de negócio nos serviços e expô-la através das rotas do
+      Express, acionando o Subject quando necessário.
+
+  Fase 3: Desenvolvimento do Frontend (Revisada para CSS-in-JS)
+
+
+   1. Configurar o Frontend:
+       * Dentro do nix-shell, navegar para a pasta frontend.
+       * Criar um novo projeto React com npm create vite@latest.
+       * Instalar as dependências: `styled-components`, react-router-dom, axios.
+   2. Criar Estilos Globais:
+       * Implementar um componente GlobalStyle.js. Ele usará a função createGlobalStyle do styled-components para aplicar
+         estilos base em toda a aplicação (CSS resets, fontes padrão, cor de fundo do body, etc.).
+   3. Criar Componentes Estilizados:
+       * Desenvolver os componentes da UI (Navbar, MixerListPage, LoginPage, Button, Input, etc.).
+       * Para cada componente, os estilos serão definidos no mesmo arquivo usando a sintaxe do styled-components. Por
+         exemplo, const StyledButton = styled.button\...``. Isso encapsula a estrutura, o estilo e a lógica do componente
+         em um único local, tornando-o verdadeiramente reutilizável e isolado.
+   4. Configurar o Roteamento e Integração com API:
+       * Usar react-router-dom para definir as páginas.
+       * Usar axios para buscar dados da nossa API backend e exibi-los nos componentes.
+
+  Fase 4: Integração e Testes (Inalterada)
+
+
+   1. Execução e Testes: Rodar ambos os servidores (backend e frontend) dentro do nix-shell e testar o fluxo completo da
+      aplicação.
+   2. Polimento: Refinar a UI e a experiência do usuário.
+
+  ---
+
+
+  O plano agora está completo e alinhado com todas as suas especificações. A combinação de Nix, SQLite, Prisma, Observer
+   e styled-components resulta em uma stack moderna, robusta e muito produtiva.
+
+
+  Podemos começar a execução com o primeiro passo da Fase 1: criar o arquivo shell.nix para definir nosso ambiente de
+  desenvolvimento?
