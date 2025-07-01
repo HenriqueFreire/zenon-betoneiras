@@ -19,8 +19,8 @@ Plano de Execução Finalizado
 
   Etapas do Desenvolvimento:
 
-  Fase 1: Configuração do Ambiente e Estrutura do Projeto (Inalterada)
 
+  Fase 1: Configuração do Ambiente e Estrutura do Projeto (Inalterada)
 
    1. Definir o Ambiente com Nix: Criar o shell.nix com nodejs e npm.
    2. Inicializar o Projeto: Criar as pastas backend e frontend.
@@ -28,16 +28,16 @@ Plano de Execução Finalizado
       o Prisma para SQLite.
    4. Modelagem e Migração do Banco de Dados: Definir o schema e executar prisma migrate dev.
 
-  Fase 2: Desenvolvimento do Backend (Inalterada)
 
+  Fase 2: Desenvolvimento do Backend (Inalterada)
 
    1. Implementar o Padrão Observer: Criar a estrutura Subject/Observer para desacoplar eventos (ex: InventoryObserver,
       LoggingObserver).
    2. Criar os Serviços e Endpoints da API: Desenvolver a lógica de negócio nos serviços e expô-la através das rotas do
       Express, acionando o Subject quando necessário.
 
-  Fase 3: Desenvolvimento do Frontend (Revisada para CSS-in-JS)
 
+  Fase 3: Desenvolvimento do Frontend (Revisada para CSS-in-JS)
 
    1. Configurar o Frontend:
        * Dentro do nix-shell, navegar para a pasta frontend.

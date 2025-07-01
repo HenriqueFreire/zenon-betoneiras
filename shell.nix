@@ -8,8 +8,9 @@ pkgs.mkShell {
   # Dependências do ambiente
   buildInputs = with pkgs; [
     nodejs_20
+    prisma-engines 
     
-    prisma-engines # Adicionados para compilação do Prisma
+    # Adicionados para compilação do Prisma
     pkgs.libiconv
     pkgs.openssl
   ];
