@@ -119,29 +119,6 @@ export const AdminDashboardPage = () => {
       <h1>Painel de Administração</h1>
       <CardContainer>
         <DashboardCard>
-          <h2>Usuários</h2>
-          <ResponsiveContainer width="100%" height={250}>
-            <PieChart>
-              <Pie
-                data={usersData}
-                cx="50%"
-                cy="50%"
-                outerRadius={60}
-                fill="#8884d8"
-                dataKey="value"
-                label
-              >
-                {usersData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </Pie>
-              <Legend layout="vertical" />
-            </PieChart>
-          </ResponsiveContainer>
-          <Link to="/admin/users" className="details-button">Detalhar Usuários</Link>
-        </DashboardCard>
-
-        <DashboardCard>
           <h2>Betoneiras</h2>
           <ResponsiveContainer width="100%" height={250}>
             <PieChart>
@@ -185,6 +162,29 @@ export const AdminDashboardPage = () => {
             </PieChart>
           </ResponsiveContainer>
           <Link to="/admin/rentals" className="details-button">Detalhar Aluguéis</Link>
+        </DashboardCard>
+
+        <DashboardCard>
+          <h2>Usuários</h2>
+          <ResponsiveContainer width="100%" height={250}>
+            <PieChart>
+              <Pie
+                data={usersData}
+                cx="50%"
+                cy="50%"
+                outerRadius={60}
+                fill="#8884d8"
+                dataKey="value"
+                label
+              >
+                {usersData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                ))}
+              </Pie>
+              <Legend layout="vertical" />
+            </PieChart>
+          </ResponsiveContainer>
+          <Link to="/admin/users" className="details-button">Detalhar Usuários</Link>
         </DashboardCard>
       </CardContainer>
     </DashboardContainer>

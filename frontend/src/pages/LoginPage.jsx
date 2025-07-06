@@ -70,6 +70,7 @@ export const LoginPage = () => {
       />
       <Button type="submit">Entrar</Button>
       <StyledLink to="/register">Não tem uma conta? Registre-se</StyledLink>
+      <StyledLink to="/support">Esqueci minha senha</StyledLink>
       {message && <StyledMessage>{message}</StyledMessage>}
     </Form>
   );

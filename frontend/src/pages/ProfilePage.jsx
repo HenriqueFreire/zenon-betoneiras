@@ -65,7 +65,11 @@ export const ProfilePage = () => {
 
   useEffect(() => {
     const fetchProfile = async () => {
-      const userId = localStorage.getItem('userId');
+      const storedUserData = localStorage.getItem('userData');
+      let userId = null;
+      if (storedUserData) {
+        userId = JSON.parse(storedUserData).id;
+      }
       const token = localStorage.getItem('token');
 
       if (!userId || !token) {
