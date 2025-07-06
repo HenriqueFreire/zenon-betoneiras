@@ -3,10 +3,10 @@
 import { Router } from 'express';
 import { mixerService } from '../services/mixerService.js';
 
-const router = Router();
+export const router = Router();
 
 // Rota para criar uma nova betoneira
-router.post('/', async (req, res) => {
+ router.post('/', async (req, res) => {
   try {
     const mixer = await mixerService.createMixer(req.body);
     res.status(201).json(mixer);
@@ -25,10 +25,10 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Rota para buscar uma betoneira por ID
-router.get('/:id', async (req, res) => {
+// Rota para buscar uma betoneira por serialCode
+router.get('/:serialCode', async (req, res) => {
   try {
-    const mixer = await mixerService.getMixerById(req.params.id);
+    const mixer = await mixerService.getMixerById(req.params.serialCode);
     if (mixer) {
       res.json(mixer);
     } else {
@@ -40,9 +40,9 @@ router.get('/:id', async (req, res) => {
 });
 
 // Rota para atualizar uma betoneira
-router.put('/:id', async (req, res) => {
+router.put('/:serialCode', async (req, res) => {
   try {
-    const updatedMixer = await mixerService.updateMixer(req.params.id, req.body);
+    const updatedMixer = await mixerService.updateMixer(req.params.serialCode, req.body);
     res.json(updatedMixer);
   } catch (error) {
     res.status(400).json({ error: 'Não foi possível atualizar a betoneira.' });
@@ -50,13 +50,13 @@ router.put('/:id', async (req, res) => {
 });
 
 // Rota para deletar uma betoneira
-router.delete('/:id', async (req, res) => {
+router.delete('/:serialCode', async (req, res) => {
   try {
-    await mixerService.deleteMixer(req.params.id);
+    await mixerService.deleteMixer(req.params.serialCode);
     res.status(204).send(); // Sem conteúdo
   } catch (error) {
     res.status(500).json({ error: 'Erro ao deletar a betoneira.' });
   }
 });
 
-export default router;
+

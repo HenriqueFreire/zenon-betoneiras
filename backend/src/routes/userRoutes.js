@@ -2,20 +2,49 @@
 
 import { Router } from 'express';
 import { userService } from '../services/userService.js';
+import { authService } from '../services/authService.js';
 
-const router = Router();
+export const router = Router();
 
-// Rota para criar um novo usuário
-router.post('/', async (req, res) => {
+// Rota para registrar um novo usuário
+router.post('/register', async (req, res) => {
   try {
     const user = await userService.createUser(req.body);
     res.status(201).json(user);
   } catch (error) {
-    // Verifica se o erro é de violação de unicidade (ex: email já existe)
-    if (error.code === 'P2002') {
-      return res.status(409).json({ error: 'Um usuário com este email já existe.' });
+    // Verifica se o erro é de violação de chave única (email já existe)
+    if (error.code === 'P2002' && error.meta?.target?.includes('email')) {
+      return res.status(409).json({ error: 'Este email já está em uso.' });
     }
-    res.status(400).json({ error: 'Não foi possível criar o usuário.' });
+    res.status(400).json({ error: 'Não foi possível registrar o usuário.' });
+  }
+});
+
+// Rota para login de usuário
+router.post('/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const authResult = await authService.login(email, password);
+
+    if (authResult) {
+      res.json(authResult);
+    } else {
+      // Usa uma mensagem genérica por segurança, para não revelar se um email está cadastrado.
+      res.status(401).json({ error: 'Credenciais inválidas.' });
+    }
+  } catch (error) {
+    console.error('Login error:', error); // Loga o erro interno para depuração
+    res.status(500).json({ error: 'Ocorreu um erro interno no servidor.' });
+  }
+});
+
+// Rota para listar todos os usuários
+router.get('/', async (req, res) => {
+  try {
+    const users = await userService.getAllUsers();
+    res.json(users);
+  } catch (error) {
+    res.status(500).json({ error: 'Erro ao buscar os usuários.' });
   }
 });
 
@@ -33,4 +62,13 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-export default router;
+// Rota para atualizar um usuário por ID
+router.put('/:id', async (req, res) => {
+  try {
+    const updatedUser = await userService.updateUser(req.params.id, req.body);
+    res.json(updatedUser);
+  } catch (error) {
+    res.status(400).json({ error: 'Não foi possível atualizar o usuário.' });
+  }
+});
+

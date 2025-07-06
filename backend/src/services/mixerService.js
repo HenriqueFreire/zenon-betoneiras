@@ -16,16 +16,26 @@ class MixerService extends Subject {
 
   /**
    * Cria uma nova betoneira.
-   * @param {object} data - Os dados da betoneira (name, capacity).
+   * @param {object} data - Os dados da betoneira (model, capacityLiters, dailyRateBrl, status, imageUrl, description, power, voltage).
    * @returns {Promise<object>} A betoneira criada.
    */
   async createMixer(data) {
-    const mixer = await prisma.mixer.create({
-      data,
+    const { serialCode, model, capacityLiters, dailyRateBrl, status, imageUrl, description, power, voltage } = data;
+    const concreteMixer = await prisma.concreteMixer.create({
+      data: {
+        serialCode,
+        capacityLiters,
+        dailyRateBrl,
+        status: status || 'available', // Default status
+        imageUrl,
+        description,
+        power,
+        voltage,
+      },
     });
     // Notifica os observadores sobre a criação de uma nova betoneira
-    this.notify({ event: 'MIXER_CREATED', data: mixer });
-    return mixer;
+    this.notify({ event: 'MIXER_CREATED', data: concreteMixer });
+    return concreteMixer;
   }
 
   /**
@@ -33,7 +43,7 @@ class MixerService extends Subject {
    * @returns {Promise<Array<object>>} Uma lista de todas as betoneiras.
    */
   async getAllMixers() {
-    return prisma.mixer.findMany();
+    return prisma.concreteMixer.findMany();
   }
 
   /**
@@ -41,19 +51,19 @@ class MixerService extends Subject {
    * @param {string} id - O ID da betoneira.
    * @returns {Promise<object|null>} A betoneira encontrada ou null.
    */
-  async getMixerById(id) {
-    return prisma.mixer.findUnique({ where: { id } });
+  async getMixerById(serialCode) {
+    return prisma.concreteMixer.findUnique({ where: { serialCode } });
   }
 
   /**
    * Atualiza os dados de uma betoneira.
-   * @param {string} id - O ID da betoneira.
-   * @param {object} data - Os dados a serem atualizados.
+   * @param {string} serialCode - O código de série da betoneira.
+   * @param {object} data - Os dados a serem atualizados (pode incluir model, capacityLiters, dailyRateBrl, status, imageUrl, description, power, voltage).
    * @returns {Promise<object>} A betoneira atualizada.
    */
-  async updateMixer(id, data) {
-    const updatedMixer = await prisma.mixer.update({
-      where: { id },
+  async updateMixer(serialCode, data) {
+    const updatedMixer = await prisma.concreteMixer.update({
+      where: { serialCode },
       data,
     });
     // Notifica os observadores sobre a atualização (ex: disponibilidade)
@@ -63,13 +73,13 @@ class MixerService extends Subject {
 
   /**
    * Deleta uma betoneira.
-   * @param {string} id - O ID da betoneira.
+   * @param {string} serialCode - O código de série da betoneira.
    * @returns {Promise<void>}
    */
-  async deleteMixer(id) {
-    await prisma.mixer.delete({ where: { id } });
+  async deleteMixer(serialCode) {
+    await prisma.concreteMixer.delete({ where: { serialCode } });
     // Notifica os observadores sobre a deleção
-    this.notify({ event: 'MIXER_DELETED', data: { id } });
+    this.notify({ event: 'MIXER_DELETED', data: { serialCode } });
   }
 }
 

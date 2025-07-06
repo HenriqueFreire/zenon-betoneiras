@@ -11,16 +11,16 @@ const prisma = new PrismaClient();
 class RentalService {
   /**
    * Cria um novo aluguel.
-   * @param {object} data - Os dados do aluguel (userId, mixerId, startDate).
+   * @param {object} data - Os dados do aluguel.
    * @returns {Promise<object>} O aluguel criado.
    * @throws {Error} Se a betoneira não estiver disponível.
    */
   async createRental(data) {
-    const { userId, mixerId, startDate } = data;
+    const { userId, concreteMixerSerialCode, deliveryAddress, startDate, endDate, totalPriceBrl, status } = data;
 
     // 1. Verificar se a betoneira está disponível
-    const mixer = await prisma.mixer.findUnique({ where: { id: mixerId } });
-    if (!mixer || !mixer.isAvailable) {
+    const concreteMixer = await prisma.concreteMixer.findUnique({ where: { serialCode: concreteMixerSerialCode } });
+    if (!concreteMixer || concreteMixer.status !== 'available') {
       throw new Error('A betoneira selecionada não está disponível para aluguel.');
     }
 
@@ -28,14 +28,17 @@ class RentalService {
     const rental = await prisma.rental.create({
       data: {
         userId,
-        mixerId,
+        concreteMixerId: concreteMixerSerialCode,
+        deliveryAddress,
         startDate: new Date(startDate),
+        endDate: new Date(endDate),
+        totalPriceBrl,
+        status: status || 'pending',
       },
     });
 
     // 3. Marcar a betoneira como indisponível
-    // Usamos o mixerService para garantir que a notificação do Observer seja enviada
-    await mixerService.updateMixer(mixerId, { isAvailable: false });
+    await mixerService.updateMixer(concreteMixerSerialCode, { status: 'rented' });
 
     return rental;
   }
@@ -45,7 +48,7 @@ class RentalService {
    * @returns {Promise<Array<object>>} Uma lista de todos os aluguéis.
    */
   async getAllRentals() {
-    return prisma.rental.findMany({ include: { user: true, mixer: true } });
+    return prisma.rental.findMany({ include: { user: true, concreteMixer: true } });
   }
 
   /**
@@ -56,7 +59,19 @@ class RentalService {
   async getRentalById(id) {
     return prisma.rental.findUnique({ 
       where: { id },
-      include: { user: true, mixer: true } 
+      include: { user: true, concreteMixer: true } 
+    });
+  }
+
+  /**
+   * Busca aluguéis por ID de usuário.
+   * @param {string} userId - O ID do usuário.
+   * @returns {Promise<Array<object>>} Uma lista de aluguéis do usuário.
+   */
+  async getRentalsByUserId(userId) {
+    return prisma.rental.findMany({
+      where: { userId },
+      include: { user: true, concreteMixer: true },
     });
   }
 }

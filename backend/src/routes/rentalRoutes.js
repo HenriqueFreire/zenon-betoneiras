@@ -3,7 +3,7 @@
 import { Router } from 'express';
 import { rentalService } from '../services/rentalService.js';
 
-const router = Router();
+export const router = Router();
 
 // Rota para criar um novo aluguel
 router.post('/', async (req, res) => {
@@ -39,4 +39,14 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-export default router;
+// Rota para buscar aluguéis por ID de usuário
+router.get('/user/:userId', async (req, res) => {
+  try {
+    const rentals = await rentalService.getRentalsByUserId(req.params.userId);
+    res.json(rentals);
+  } catch (error) {
+    res.status(500).json({ error: 'Erro ao buscar aluguéis do usuário.' });
+  }
+});
+
+

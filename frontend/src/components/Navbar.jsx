@@ -1,45 +1,79 @@
-// frontend/src/components/Navbar.jsx
-
+import React from 'react';
 import styled from 'styled-components';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
-const Nav = styled.nav`
+const NavContainer = styled.nav`
   background-color: #333;
-  padding: 1em;
+  padding: 1em 2em;
   display: flex;
   justify-content: space-between;
   align-items: center;
   color: white;
+  width: 100%;
+  box-sizing: border-box;
 `;
 
-const NavLink = styled(Link)`
+const ProjectTitle = styled(Link)`
   color: white;
   text-decoration: none;
-  margin: 0 1em;
+  font-size: 1.5em;
+  font-weight: bold;
 
   &:hover {
     text-decoration: underline;
   }
 `;
 
-const Brand = styled(Link)`
+const NavLink = styled(Link)`
   color: white;
   text-decoration: none;
-  font-size: 1.5em;
-  font-weight: bold;
+  margin-left: 1em;
+
+  &:hover {
+    text-decoration: underline;
+  }
+`;
+
+const LogoutButton = styled.button`
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 1em;
+  margin-left: 1em;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 `;
 
 const Navbar = () => {
+  const { isLoggedIn, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout(); // Use o logout do AuthContext
+    navigate('/');
+  };
+
   return (
-    <Nav>
-      <Brand to="/">Concrete Mixer Rental</Brand>
+    <NavContainer>
+      <ProjectTitle to="/">Concrete Mixer Rental</ProjectTitle>
       <div>
-        <NavLink to="/mixers">Betoneiras</NavLink>
-        <NavLink to="/rentals">Aluguéis</NavLink>
-        <NavLink to="/login">Login</NavLink>
-        <NavLink to="/register">Registrar</NavLink>
+        {isLoggedIn ? (
+          <>
+            <NavLink to="/dashboard">Home</NavLink>
+            <NavLink to="/profile">Perfil</NavLink>
+            <NavLink to="/history">Histórico</NavLink>
+            <LogoutButton onClick={handleLogout}>Sair</LogoutButton>
+          </>
+        ) : (
+          <NavLink to="/login">Login</NavLink>
+        )}
       </div>
-    </Nav>
+    </NavContainer>
   );
 };
 

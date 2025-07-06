@@ -1,24 +1,25 @@
-// frontend/src/components/Button.jsx
-
 import styled from 'styled-components';
 
-const Button = styled.button`
-  background-color: #646cff;
-  color: white;
-  padding: 0.8em 1.5em;
+const Button = styled.button.withConfig({
+  shouldForwardProp: (prop) => !['primary', 'secondary', 'danger'].includes(prop),
+})`
+  padding: 0.75em 1.5em;
   border: none;
-  border-radius: 4px;
+  border-radius: 5px;
   cursor: pointer;
   font-size: 1em;
-  transition: background-color 0.25s;
+  transition: background-color 0.3s ease;
+
+  background-color: ${props => 
+    props.primary ? '#007bff' : 
+    props.secondary ? '#6c757d' : 
+    props.danger ? '#dc3545' : 
+    '#007bff'
+  };
+  color: white;
 
   &:hover {
-    background-color: #535bf2;
-  }
-
-  &:focus,
-  &:focus-visible {
-    outline: 4px auto -webkit-focus-ring-color;
+    opacity: 0.9;
   }
 `;
 
