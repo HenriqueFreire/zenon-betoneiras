@@ -50,11 +50,11 @@ const LogoutButton = styled.button`
 `;
 
 const Navbar = () => {
-  const { isLoggedIn, logout } = useAuth();
+  const { isLoggedIn, user, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    logout(); // Use o logout do AuthContext
+    logout();
     navigate('/');
   };
 
@@ -64,9 +64,18 @@ const Navbar = () => {
       <div>
         {isLoggedIn ? (
           <>
-            <NavLink to="/dashboard">Home</NavLink>
-            <NavLink to="/profile">Perfil</NavLink>
-            <NavLink to="/history">Histórico</NavLink>
+            {user?.role === 'admin' ? (
+              <>
+                <NavLink to="/admin-dashboard">Home</NavLink>
+                <NavLink to="/profile">Perfil</NavLink>
+              </>
+            ) : (
+              <>
+                <NavLink to="/dashboard">Home</NavLink>
+                <NavLink to="/profile">Perfil</NavLink>
+                <NavLink to="/history">Histórico</NavLink>
+              </>
+            )}
             <LogoutButton onClick={handleLogout}>Sair</LogoutButton>
           </>
         ) : (

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom'; // Importa useNavigate
+import { useAuth } from '../context/AuthContext';
 import styled from 'styled-components';
 import axios from 'axios'; // Importa axios
 import Form from '../components/Form';
@@ -27,11 +28,12 @@ const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
-  const navigate = useNavigate();
+  const { login } = useAuth(); // Use the login function from AuthContext
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage('');
+    console.log('Attempting login with:', { email, password });
     try {
       const response = await axios.post('http://localhost:3001/users/login', {
         email,
@@ -39,24 +41,13 @@ const LoginPage = () => {
       });
 
       const { token, userId, role } = response.data;
+      console.log('Login successful. Received data:', { token, userId, role });
 
-      localStorage.setItem('token', token);
-      localStorage.setItem('userId', userId);
-      localStorage.setItem('userRole', role);
-
-      setMessage('Login bem-sucedido!');
-
-      if (role === 'client') {
-        navigate('/dashboard');
-      } else if (role === 'admin') {
-        navigate('/admin-dashboard');
-      } else {
-        navigate('/'); // Redireciona para a home por enquanto
-      }
+      login(token, { id: userId, role }); // Use the login function from AuthContext
 
     } catch (error) {
+      console.error('Login error caught in frontend:', error.response?.data || error.message);
       setMessage(error.response?.data?.error || 'Erro ao fazer login.');
-      console.error(error);
     }
   };
 

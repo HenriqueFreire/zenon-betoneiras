@@ -4,37 +4,46 @@ import { useNavigate } from 'react-router-dom';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null); // user object can hold role, name, etc.
-  const [token, setToken] = useState(localStorage.getItem('token'));
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     const storedToken = localStorage.getItem('token');
-    const storedUserRole = localStorage.getItem('userRole');
-    if (storedToken && storedUserRole) {
+    const storedUserData = localStorage.getItem('userData');
+
+    if (storedToken && storedUserData) {
       setToken(storedToken);
-      setUser({ role: storedUserRole });
+      setUser(JSON.parse(storedUserData));
     }
+    setLoading(false);
+    console.log('AuthContext useEffect: finished loading. isLoggedIn=', !!storedToken, 'user=', storedUserData ? JSON.parse(storedUserData) : null);
   }, []);
 
   const login = (newToken, userData) => {
+    console.log('AuthContext login: newToken=', newToken, 'userData=', userData);
     localStorage.setItem('token', newToken);
-    localStorage.setItem('userRole', userData.role);
-    localStorage.setItem('userId', userData.id);
+    localStorage.setItem('userData', JSON.stringify(userData));
     setToken(newToken);
     setUser(userData);
+    console.log('AuthContext: User data set in state:', userData);
 
-    if (userData.role === 'admin') {
+    // Corrigindo comparação de role para ser case-insensitive
+    const role = (userData.role || '').toLowerCase();
+    if (role === 'admin') {
+      console.log('AuthContext: Navigating to /admin-dashboard');
       navigate('/admin-dashboard');
     } else {
+      console.log('AuthContext: Navigating to /dashboard');
       navigate('/dashboard');
     }
   };
 
   const logout = () => {
+    console.log('AuthContext logout: Clearing localStorage and navigating to /');
     localStorage.removeItem('token');
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('userId');
+    localStorage.removeItem('userData');
     setToken(null);
     setUser(null);
     navigate('/');
@@ -43,7 +52,7 @@ export const AuthProvider = ({ children }) => {
   const isLoggedIn = !!token;
 
   return (
-    <AuthContext.Provider value={{ isLoggedIn, user, token, login, logout }}>
+    <AuthContext.Provider value={{ isLoggedIn, user, token, login, logout, loading }}>
       {children}
     </AuthContext.Provider>
   );
