@@ -1,7 +1,7 @@
 import React from 'react';
 import styled from 'styled-components';
-import Modal from './Modal';
-import Button from './Button';
+import { Modal } from './Modal';
+import { Button } from './Button';
 
 const ConfirmationContainer = styled.div`
   padding: 1em;
@@ -19,7 +19,7 @@ const ButtonGroup = styled.div`
   gap: 1em;
 `;
 
-const ConfirmationModal = ({ isOpen, onClose, onConfirm, message }) => {
+export const ConfirmationModal = ({ isOpen, onClose, onConfirm, message }) => {
   if (!isOpen) return null;
 
   return (
@@ -35,4 +35,4 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, message }) => {
   );
 };
 
-export default ConfirmationModal;
+

@@ -6,7 +6,7 @@ const HomeContainer = styled.div`
   padding: 2em;
 `;
 
-const HomePage = () => {
+export const HomePage = () => {
   return (
     <div>
       <h1>Bem-vindo à Concrete Mixer Rental!</h1>
@@ -15,4 +15,4 @@ const HomePage = () => {
   );
 };
 
-export default HomePage;
+

@@ -2,7 +2,7 @@ import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-const ProtectedRoute = () => {
+export const ProtectedRoute = () => {
   const { isLoggedIn } = useAuth();
 
   // Se o usuário não estiver logado, redireciona para a página de login
@@ -14,4 +14,4 @@ const ProtectedRoute = () => {
   return <Outlet />;
 };
 
-export default ProtectedRoute;
+

@@ -49,7 +49,7 @@ const LogoutButton = styled.button`
   }
 `;
 
-const Navbar = () => {
+export const Navbar = () => {
   const { isLoggedIn, user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -86,4 +86,3 @@ const Navbar = () => {
   );
 };
 
-export default Navbar;

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import Input from './Input';
-import Button from './Button';
+import { Input } from './Input';
+import { Button } from './Button';
 
 const FormContainer = styled.form`
   display: flex;
@@ -37,8 +37,8 @@ const ButtonGroup = styled.div`
     margin-top: 1em;
 `;
 
-const MixerForm = ({ onSubmit, onCancel, initialData = {} }) => {
-  const [mixer, setMixer] = useState({
+export const MixerForm = ({ mixer, onSave, onCancel }) => {
+  const [formData, setFormData] = useState({
     serialCode: '',
     model: '',
     capacityLiters: '',
@@ -48,29 +48,29 @@ const MixerForm = ({ onSubmit, onCancel, initialData = {} }) => {
     description: '',
     power: '',
     voltage: '',
-    ...initialData,
+    ...mixer,
   });
 
-  const isEditing = !!initialData.serialCode;
+  const isEditing = !!mixer?.serialCode;
 
   useEffect(() => {
     if (isEditing) {
-      setMixer(initialData);
+      setFormData(mixer);
     }
-  }, [initialData, isEditing]);
+  }, [mixer, isEditing]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setMixer(prev => ({ ...prev, [name]: value }));
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const dataToSubmit = {
-        ...mixer,
-        capacityLiters: parseInt(mixer.capacityLiters, 10),
-        dailyRateBrl: parseFloat(mixer.dailyRateBrl),
-        power: mixer.power ? parseFloat(mixer.power) : null,
+        ...formData,
+        capacityLiters: parseInt(formData.capacityLiters, 10),
+        dailyRateBrl: parseFloat(formData.dailyRateBrl),
+        power: formData.power ? parseFloat(formData.power) : null,
     };
     onSubmit(dataToSubmit);
   };
@@ -78,19 +78,19 @@ const MixerForm = ({ onSubmit, onCancel, initialData = {} }) => {
   return (
     <FormContainer onSubmit={handleSubmit}>
       <Title>{isEditing ? 'Editar Betoneira' : 'Adicionar Nova Betoneira'}</Title>
-      <Input name="serialCode" placeholder="Nº de Série" value={mixer.serialCode} onChange={handleChange} required disabled={isEditing} />
-      <Input name="model" placeholder="Modelo" value={mixer.model} onChange={handleChange} required />
-      <Input name="capacityLiters" type="number" placeholder="Capacidade (Litros)" value={mixer.capacityLiters} onChange={handleChange} required />
-      <Input name="dailyRateBrl" type="number" step="0.01" placeholder="Diária (R$)" value={mixer.dailyRateBrl} onChange={handleChange} required />
-      <Select name="status" value={mixer.status} onChange={handleChange}>
+      <Input name="serialCode" placeholder="Nº de Série" value={formData.serialCode} onChange={handleChange} required disabled={isEditing} />
+      <Input name="model" placeholder="Modelo" value={formData.model} onChange={handleChange} required />
+      <Input name="capacityLiters" type="number" placeholder="Capacidade (Litros)" value={formData.capacityLiters} onChange={handleChange} required />
+      <Input name="dailyRateBrl" type="number" step="0.01" placeholder="Diária (R$)" value={formData.dailyRateBrl} onChange={handleChange} required />
+      <Select name="status" value={formData.status} onChange={handleChange}>
         <option value="available">Disponível</option>
         <option value="rented">Alugada</option>
         <option value="maintenance">Em Manutenção</option>
       </Select>
-      <Input name="imageUrl" placeholder="URL da Imagem" value={mixer.imageUrl} onChange={handleChange} />
-      <Input name="description" placeholder="Descrição" value={mixer.description} onChange={handleChange} />
-      <Input name="power" type="number" step="0.1" placeholder="Potência (HP)" value={mixer.power} onChange={handleChange} />
-      <Input name="voltage" placeholder="Voltagem" value={mixer.voltage} onChange={handleChange} />
+      <Input name="imageUrl" placeholder="URL da Imagem" value={formData.imageUrl} onChange={handleChange} />
+      <Input name="description" placeholder="Descrição" value={formData.description} onChange={handleChange} />
+      <Input name="power" type="number" step="0.1" placeholder="Potência (HP)" value={formData.power} onChange={handleChange} />
+      <Input name="voltage" placeholder="Voltagem" value={formData.voltage} onChange={handleChange} />
       <ButtonGroup>
         <Button type="button" onClick={onCancel} secondary>Cancelar</Button>
         <Button type="submit">{isEditing ? 'Salvar Alterações' : 'Adicionar'}</Button>
@@ -99,4 +99,4 @@ const MixerForm = ({ onSubmit, onCancel, initialData = {} }) => {
   );
 };
 
-export default MixerForm;
+

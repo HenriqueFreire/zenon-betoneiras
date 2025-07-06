@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import axios from 'axios';
-import Modal from '../components/Modal';
-import MixerForm from '../components/MixerForm';
-import Button from '../components/Button';
-import Input from '../components/Input';
+import { Modal } from '../components/Modal';
+import { MixerForm } from '../components/MixerForm';
+import { Button } from '../components/Button';
+import { Input } from '../components/Input';
 import { FaPlus, FaEdit, FaTrash } from 'react-icons/fa';
 
 const PageContainer = styled.div`
@@ -40,7 +40,7 @@ const ActionButton = styled(Button)`
   font-size: 0.8em;
 `;
 
-const AdminMixerManagementPage = () => {
+export const AdminMixerManagementPage = () => {
   const [mixers, setMixers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -160,4 +160,4 @@ const AdminMixerManagementPage = () => {
   );
 };
 
-export default AdminMixerManagementPage;
+

@@ -24,7 +24,7 @@ const ModalContent = styled.div`
   overflow-y: auto;
 `;
 
-const Modal = ({ isOpen, onClose, children }) => {
+export const Modal = ({ isOpen, onClose, children }) => {
   if (!isOpen) return null;
 
   // Impede que o clique dentro do conteúdo feche o modal
@@ -39,4 +39,4 @@ const Modal = ({ isOpen, onClose, children }) => {
   );
 };
 
-export default Modal;
+

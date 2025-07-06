@@ -1,21 +1,21 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import GlobalStyle from './GlobalStyle';
-import Navbar from './components/Navbar';
-import HomePage from './pages/HomePage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import ClientDashboardPage from './pages/ClientDashboardPage';
-import ProfilePage from './pages/ProfilePage';
-import HistoryPage from './pages/HistoryPage';
-import AdminDashboardPage from './pages/AdminDashboardPage';
-import AdminMixerManagementPage from './pages/AdminMixerManagementPage';
-import AdminRentalManagementPage from './pages/AdminRentalManagementPage';
-import AdminUserManagementPage from './pages/AdminUserManagementPage';
-import ProtectedRoute from './components/ProtectedRoute';
-import AdminRoute from './components/AdminRoute';
+import { GlobalStyle } from './GlobalStyle';
+import { Navbar } from './components/Navbar';
+import { HomePage } from './pages/HomePage';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { ClientDashboardPage } from './pages/ClientDashboardPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { HistoryPage } from './pages/HistoryPage';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { AdminMixerManagementPage } from './pages/AdminMixerManagementPage';
+import { AdminRentalManagementPage } from './pages/AdminRentalManagementPage';
+import { AdminUserManagementPage } from './pages/AdminUserManagementPage';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { AdminRoute } from './components/AdminRoute';
 
-function App() {
+export function App() {
   return (
     <>
       <GlobalStyle />
@@ -45,4 +45,4 @@ function App() {
   );
 }
 
-export default App;
+

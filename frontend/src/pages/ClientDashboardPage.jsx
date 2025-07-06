@@ -7,7 +7,7 @@ const DashboardContainer = styled.div`
   padding: 2em;
 `;
 
-const ClientDashboardPage = () => {
+export const ClientDashboardPage = () => {
   return (
     <div>
       <h1>Dashboard do Cliente</h1>
@@ -16,4 +16,4 @@ const ClientDashboardPage = () => {
   );
 };
 
-export default ClientDashboardPage;
+

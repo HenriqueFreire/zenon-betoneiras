@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-const Button = styled.button.withConfig({
+export const Button = styled.button.withConfig({
   shouldForwardProp: (prop) => !['primary', 'secondary', 'danger'].includes(prop),
 })`
   padding: 0.75em 1.5em;
@@ -23,4 +23,4 @@ const Button = styled.button.withConfig({
   }
 `;
 
-export default Button;
+

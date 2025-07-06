@@ -51,7 +51,7 @@ const DashboardCard = styled.div`
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
 
-const AdminDashboardPage = () => {
+export const AdminDashboardPage = () => {
   const [usersData, setUsersData] = useState([]);
   const [mixersData, setMixersData] = useState([]);
   const [rentalsData, setRentalsData] = useState([]);
@@ -191,4 +191,3 @@ const AdminDashboardPage = () => {
   );
 };
 
-export default AdminDashboardPage;

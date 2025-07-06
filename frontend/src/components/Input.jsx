@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-const Input = styled.input`
+export const Input = styled.input`
   padding: 10px;
   border: 2px solid #ccc;
   border-radius: 5px;
@@ -16,4 +16,3 @@ const Input = styled.input`
   }
 `;
 
-export default Input;

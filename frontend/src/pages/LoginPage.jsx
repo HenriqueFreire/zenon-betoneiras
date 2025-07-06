@@ -3,9 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'; // Importa useNavigate
 import { useAuth } from '../context/AuthContext';
 import styled from 'styled-components';
 import axios from 'axios'; // Importa axios
-import Form from '../components/Form';
-import Input from '../components/Input';
-import Button from '../components/Button';
+import { Form } from '../components/Form';
+import { Input } from '../components/Input';
+import { Button } from '../components/Button';
 
 const StyledLink = styled(Link)`
   text-align: center;
@@ -24,7 +24,7 @@ const StyledMessage = styled.p`
   font-weight: bold;
 `;
 
-const LoginPage = () => {
+export const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -75,4 +75,3 @@ const LoginPage = () => {
   );
 };
 
-export default LoginPage;

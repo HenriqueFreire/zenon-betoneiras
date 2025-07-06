@@ -21,7 +21,7 @@ const FormContainer = styled.div`
   width: 364px; /* Limita a largura máxima */
 `;
 
-const Form = ({ children, onSubmit }) => {
+export const Form = ({ children, onSubmit }) => {
   return (
     <FormContainer>
       <StyledForm onSubmit={onSubmit}>
@@ -31,4 +31,3 @@ const Form = ({ children, onSubmit }) => {
   );
 };
 
-export default Form;

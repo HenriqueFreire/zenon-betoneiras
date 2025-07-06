@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import axios from 'axios';
 import { FaEdit } from 'react-icons/fa';
-import Input from '../components/Input'; // Importa o componente Input
-import Button from '../components/Button'; // Importa o componente Button
+import { Input } from '../components/Input'; // Importa o componente Input
+import { Button } from '../components/Button'; // Importa o componente Button
 
 const ProfileContainer = styled.div`
   display: flex;
@@ -52,7 +52,7 @@ const ButtonGroup = styled.div`
   margin-top: 1.5em;
 `;
 
-const ProfilePage = () => {
+export const ProfilePage = () => {
   const [userProfile, setUserProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -204,4 +204,3 @@ const ProfilePage = () => {
   );
 };
 
-export default ProfilePage;

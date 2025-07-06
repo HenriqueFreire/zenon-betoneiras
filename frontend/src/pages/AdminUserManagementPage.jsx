@@ -2,8 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import axios from 'axios';
-import Button from '../components/Button';
-import Input from '../components/Input';
+import { Button } from '../components/Button';
+import { Input } from '../components/Input';
 import { FaTrash, FaKey } from 'react-icons/fa';
 
 const PageContainer = styled.div`
@@ -39,7 +39,7 @@ const ActionButton = styled(Button)`
   font-size: 0.8em;
 `;
 
-const AdminUserManagementPage = () => {
+export const AdminUserManagementPage = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -147,4 +147,4 @@ const AdminUserManagementPage = () => {
   );
 };
 
-export default AdminUserManagementPage;
+

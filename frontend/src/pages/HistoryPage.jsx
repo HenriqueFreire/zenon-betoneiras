@@ -33,7 +33,7 @@ const RentalCard = styled.div`
   }
 `;
 
-const HistoryPage = () => {
+export const HistoryPage = () => {
   const [rentals, setRentals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -93,4 +93,3 @@ const HistoryPage = () => {
   );
 };
 
-export default HistoryPage;

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import axios from 'axios';
-import Form from '../components/Form'; // Importa o componente Form
-import Input from '../components/Input';
-import Button from '../components/Button';
+import { Form } from '../components/Form'; // Importa o componente Form
+import { Input } from '../components/Input';
+import { Button } from '../components/Button';
 
 const StyledMessage = styled.p`
   text-align: center;
@@ -11,7 +11,7 @@ const StyledMessage = styled.p`
   font-weight: bold;
 `;
 
-const RegisterPage = () => {
+export const RegisterPage = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -78,4 +78,4 @@ const RegisterPage = () => {
   );
 };
 
-export default RegisterPage;
+
