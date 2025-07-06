@@ -6,7 +6,7 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Iniciando o processo de seeding...');
+  
 
   // Limpar dados existentes
   await prisma.rental.deleteMany({});
@@ -33,7 +33,7 @@ async function main() {
       role: 'client',
     },
   });
-  console.log(`Criados 2 usuários: ${user1.name} e ${user2.name}`);
+  
 
   // Criar betoneiras
   await prisma.concreteMixer.createMany({

@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import styled from 'styled-components';
-import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from 'recharts';
 import { Link } from 'react-router-dom';
 
 const DashboardContainer = styled.div`
@@ -51,23 +52,67 @@ const DashboardCard = styled.div`
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
 
 const AdminDashboardPage = () => {
-  // Dados mockados para demonstração
-  const usersData = [
-    { name: 'Clientes', value: 120 },
-    { name: 'Administradores', value: 5 },
-  ];
+  const [usersData, setUsersData] = useState([]);
+  const [mixersData, setMixersData] = useState([]);
+  const [rentalsData, setRentalsData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const mixersData = [
-    { name: 'Disponíveis', value: 30 },
-    { name: 'Alugadas', value: 15 },
-    { name: 'Manutenção', value: 3 },
-  ];
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [usersResponse, mixersResponse, rentalsResponse] = await Promise.all([
+          axios.get('http://localhost:3001/users'),
+          axios.get('http://localhost:3001/mixers'),
+          axios.get('http://localhost:3001/rentals'),
+        ]);
 
-  const rentalsData = [
-    { name: 'Pendentes', value: 8 },
-    { name: 'Ativos', value: 10 },
-    { name: 'Concluídos', value: 102 },
-  ];
+        // Processar dados de usuários
+        const totalUsers = usersResponse.data.length;
+        const adminUsers = usersResponse.data.filter(user => user.role === 'admin').length;
+        const clientUsers = totalUsers - adminUsers;
+        setUsersData([
+          { name: 'Clientes', value: clientUsers },
+          { name: 'Administradores', value: adminUsers },
+        ]);
+
+        // Processar dados de betoneiras
+        const availableMixers = mixersResponse.data.filter(mixer => mixer.status === 'available').length;
+        const rentedMixers = mixersResponse.data.filter(mixer => mixer.status === 'rented').length;
+        const maintenanceMixers = mixersResponse.data.filter(mixer => mixer.status === 'maintenance').length;
+        setMixersData([
+          { name: 'Disponíveis', value: availableMixers },
+          { name: 'Alugadas', value: rentedMixers },
+          { name: 'Manutenção', value: maintenanceMixers },
+        ]);
+
+        // Processar dados de aluguéis
+        const pendingRentals = rentalsResponse.data.filter(rental => rental.status === 'pending').length;
+        const activeRentals = rentalsResponse.data.filter(rental => rental.status === 'active').length;
+        const completedRentals = rentalsResponse.data.filter(rental => rental.status === 'completed').length;
+        setRentalsData([
+          { name: 'Pendentes', value: pendingRentals },
+          { name: 'Ativos', value: activeRentals },
+          { name: 'Concluídos', value: completedRentals },
+        ]);
+
+      } catch (err) {
+        setError('Erro ao carregar dados: ' + err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return <DashboardContainer>Carregando dados...</DashboardContainer>;
+  }
+
+  if (error) {
+    return <DashboardContainer style={{ color: 'red' }}>{error}</DashboardContainer>;
+  }
 
   return (
     <DashboardContainer>
@@ -75,7 +120,7 @@ const AdminDashboardPage = () => {
       <CardContainer>
         <DashboardCard>
           <h2>Usuários</h2>
-          <ResponsiveContainer width="100%" height={150}>
+          <ResponsiveContainer width="100%" height={250}>
             <PieChart>
               <Pie
                 data={usersData}
@@ -90,6 +135,7 @@ const AdminDashboardPage = () => {
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
+              <Legend layout="vertical" />
             </PieChart>
           </ResponsiveContainer>
           <Link to="/admin/users" className="details-button">Detalhar Usuários</Link>
@@ -97,7 +143,7 @@ const AdminDashboardPage = () => {
 
         <DashboardCard>
           <h2>Betoneiras</h2>
-          <ResponsiveContainer width="100%" height={150}>
+          <ResponsiveContainer width="100%" height={250}>
             <PieChart>
               <Pie
                 data={mixersData}
@@ -112,6 +158,7 @@ const AdminDashboardPage = () => {
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
+              <Legend layout="vertical" />
             </PieChart>
           </ResponsiveContainer>
           <Link to="/admin/mixers" className="details-button">Detalhar Betoneiras</Link>
@@ -119,7 +166,7 @@ const AdminDashboardPage = () => {
 
         <DashboardCard>
           <h2>Aluguéis</h2>
-          <ResponsiveContainer width="100%" height={150}>
+          <ResponsiveContainer width="100%" height={250}>
             <PieChart>
               <Pie
                 data={rentalsData}
@@ -134,6 +181,7 @@ const AdminDashboardPage = () => {
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
+              <Legend layout="vertical" />
             </PieChart>
           </ResponsiveContainer>
           <Link to="/admin/rentals" className="details-button">Detalhar Aluguéis</Link>

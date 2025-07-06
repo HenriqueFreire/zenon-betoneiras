@@ -19,7 +19,7 @@ const ModalContent = styled.div`
   padding: 2em;
   border-radius: 8px;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-  max-width: 90%;
+  max-width: 600px;
   max-height: 90vh;
   overflow-y: auto;
 `;

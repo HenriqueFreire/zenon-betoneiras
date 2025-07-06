@@ -18,30 +18,30 @@ export const AuthProvider = ({ children }) => {
       setUser(JSON.parse(storedUserData));
     }
     setLoading(false);
-    console.log('AuthContext useEffect: finished loading. isLoggedIn=', !!storedToken, 'user=', storedUserData ? JSON.parse(storedUserData) : null);
+    
   }, []);
 
   const login = (newToken, userData) => {
-    console.log('AuthContext login: newToken=', newToken, 'userData=', userData);
+    
     localStorage.setItem('token', newToken);
     localStorage.setItem('userData', JSON.stringify(userData));
     setToken(newToken);
     setUser(userData);
-    console.log('AuthContext: User data set in state:', userData);
+    
 
     // Corrigindo comparação de role para ser case-insensitive
     const role = (userData.role || '').toLowerCase();
     if (role === 'admin') {
-      console.log('AuthContext: Navigating to /admin-dashboard');
+      
       navigate('/admin-dashboard');
     } else {
-      console.log('AuthContext: Navigating to /dashboard');
+      
       navigate('/dashboard');
     }
   };
 
   const logout = () => {
-    console.log('AuthContext logout: Clearing localStorage and navigating to /');
+    
     localStorage.removeItem('token');
     localStorage.removeItem('userData');
     setToken(null);

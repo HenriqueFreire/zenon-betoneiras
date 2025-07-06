@@ -34,7 +34,7 @@ const RegisterPage = () => {
         password,
       });
       setMessage('Usuário registrado com sucesso!');
-      console.log(response.data);
+      
     } catch (error) {
       setMessage(error.response?.data?.error || 'Erro ao registrar usuário.');
       console.error(error);

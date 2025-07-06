@@ -33,7 +33,7 @@ const LoginPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage('');
-    console.log('Attempting login with:', { email, password });
+    
     try {
       const response = await axios.post('http://localhost:3001/users/login', {
         email,
@@ -41,7 +41,7 @@ const LoginPage = () => {
       });
 
       const { token, userId, role } = response.data;
-      console.log('Login successful. Received data:', { token, userId, role });
+      
 
       login(token, { id: userId, role }); // Use the login function from AuthContext
 
