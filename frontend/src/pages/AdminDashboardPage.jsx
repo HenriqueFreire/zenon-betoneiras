@@ -77,9 +77,9 @@ export const AdminDashboardPage = () => {
         ]);
 
         // Processar dados de betoneiras
-        const availableMixers = mixersResponse.data.filter(mixer => mixer.status === 'available').length;
-        const rentedMixers = mixersResponse.data.filter(mixer => mixer.status === 'rented').length;
-        const maintenanceMixers = mixersResponse.data.filter(mixer => mixer.status === 'maintenance').length;
+        const availableMixers = mixersResponse.data.filter(mixer => mixer.status === 'disponível').length;
+        const rentedMixers = mixersResponse.data.filter(mixer => mixer.status === 'alugada').length;
+        const maintenanceMixers = mixersResponse.data.filter(mixer => mixer.status === 'em manutenção').length;
         setMixersData([
           { name: 'Disponíveis', value: availableMixers },
           { name: 'Alugadas', value: rentedMixers },
@@ -87,9 +87,9 @@ export const AdminDashboardPage = () => {
         ]);
 
         // Processar dados de aluguéis
-        const pendingRentals = rentalsResponse.data.filter(rental => rental.status === 'pending').length;
-        const activeRentals = rentalsResponse.data.filter(rental => rental.status === 'active').length;
-        const completedRentals = rentalsResponse.data.filter(rental => rental.status === 'completed').length;
+        const pendingRentals = rentalsResponse.data.filter(rental => rental.status === 'pendente').length;
+        const activeRentals = rentalsResponse.data.filter(rental => rental.status === 'ativo').length;
+        const completedRentals = rentalsResponse.data.filter(rental => rental.status === 'concluído').length;
         setRentalsData([
           { name: 'Pendentes', value: pendingRentals },
           { name: 'Ativos', value: activeRentals },
