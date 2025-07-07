@@ -8,7 +8,7 @@ export const Button = styled.button.withConfig({
   border-radius: 5px;
   cursor: pointer;
   font-size: 1em;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, opacity 0.3s ease;
 
   background-color: ${props => 
     props.primary ? '#007bff' : 
@@ -18,9 +18,14 @@ export const Button = styled.button.withConfig({
   };
   color: white;
 
-  &:hover {
+  &:hover:not(:disabled) {
     opacity: 0.9;
   }
+
+  &:disabled {
+    background-color: #cccccc; /* Cinza mais claro */
+    color: #666666; /* Cor de texto mais escura para contraste */
+    cursor: not-allowed;
+    opacity: 0.7; /* Opacidade para dar a sensação de desabilitado */
+  }
 `;
-
-
