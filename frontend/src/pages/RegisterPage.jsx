@@ -1,14 +1,25 @@
+
 import React, { useState } from 'react';
+
 import styled from 'styled-components';
 import axios from 'axios';
-import { Form } from '../components/Form'; // Importa o componente Form
+import { Form } from '../components/Form';
 import { Input } from '../components/Input';
 import { Button } from '../components/Button';
 
-const StyledMessage = styled.p`
+const Title = styled.h2`
   text-align: center;
-  color: red;
-  font-weight: bold;
+  color: var(--dark-gray);
+  margin-bottom: 1rem;
+`;
+
+const Message = styled.p`
+  text-align: center;
+  font-weight: 500;
+  margin-top: 1rem;
+  color: ${
+    props => props.success ? 'var(--success-color, #28a745)' : 'var(--danger-color, #dc3545)'
+  };
 `;
 
 export const RegisterPage = () => {
@@ -17,10 +28,12 @@ export const RegisterPage = () => {
   const [password, setPassword] = useState('');
   const [repeatPassword, setRepeatPassword] = useState('');
   const [message, setMessage] = useState('');
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage('');
+    setIsSuccess(false);
 
     if (password !== repeatPassword) {
       setMessage('As senhas não coincidem.');
@@ -28,12 +41,13 @@ export const RegisterPage = () => {
     }
 
     try {
-      const response = await axios.post('http://localhost:3001/users/register', {
+      await axios.post('http://localhost:3001/users/register', {
         name,
         email,
         password,
       });
-      setMessage('Usuário registrado com sucesso!');
+      setMessage('Usuário registrado com sucesso! Você já pode fazer o login.');
+      setIsSuccess(true);
       
     } catch (error) {
       setMessage(error.response?.data?.error || 'Erro ao registrar usuário.');
@@ -43,10 +57,10 @@ export const RegisterPage = () => {
 
   return (
     <Form onSubmit={handleSubmit}>
-      <h2 style={{ textAlign: 'center' }}>Registrar</h2>
+      <Title>Criar Conta</Title>
       <Input
         type="text"
-        placeholder="Nome"
+        placeholder="Nome Completo"
         value={name}
         onChange={(e) => setName(e.target.value)}
         required
@@ -72,8 +86,8 @@ export const RegisterPage = () => {
         onChange={(e) => setRepeatPassword(e.target.value)}
         required
       />
-      <Button type="submit">Registrar</Button>
-      {message && <StyledMessage>{message}</StyledMessage>}
+      <Button type="submit" primary>Registrar</Button>
+      {message && <Message success={isSuccess}>{message}</Message>}
     </Form>
   );
 };

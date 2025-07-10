@@ -44,7 +44,7 @@ model Rental {
   id              String   @id @default(uuid())
   userId          String   @map("user_id")
   concreteMixerId String   @map("concrete_mixer_id")
-  deliveryAddress String   @map("delivery_address")
+  deliveryAddress String @map("delivery_address")
   startDate       DateTime @map("start_date")
   endDate         DateTime @map("end_date")
   totalPriceBrl   Float    @map("total_price_brl")
@@ -57,3 +57,5 @@ model Rental {
 
   @@map("rentals")
 }
+
+

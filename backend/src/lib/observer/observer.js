@@ -43,7 +43,7 @@ export class Observer {
    * Este método deve ser sobrescrito por classes concretas de observadores.
    * @param {*} data - Os dados recebidos do Subject.
    */
-  update(data) {
+  update(_data) {
     throw new Error("O método 'update' do Observer deve ser implementado pela subclasse.");
   }
 }

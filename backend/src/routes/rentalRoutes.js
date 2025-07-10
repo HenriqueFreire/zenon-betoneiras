@@ -20,7 +20,8 @@ router.get('/', async (req, res) => {
   try {
     const rentals = await rentalService.getAllRentals();
     res.json(rentals);
-  } catch (error) {
+  } // eslint-disable-next-line no-unused-vars
+  catch (error) {
     res.status(500).json({ error: 'Erro ao buscar os aluguéis.' });
   }
 });
@@ -34,7 +35,8 @@ router.get('/:id', async (req, res) => {
     } else {
       res.status(404).json({ error: 'Aluguel não encontrado.' });
     }
-  } catch (error) {
+  } // eslint-disable-next-line no-unused-vars
+  catch (error) {
     res.status(500).json({ error: 'Erro ao buscar o aluguel.' });
   }
 });
@@ -44,9 +46,39 @@ router.get('/user/:userId', async (req, res) => {
   try {
     const rentals = await rentalService.getRentalsByUserId(req.params.userId);
     res.json(rentals);
-  } catch (error) {
+  } // eslint-disable-next-line no-unused-vars
+  catch (error) {
     res.status(500).json({ error: 'Erro ao buscar aluguéis do usuário.' });
   }
 });
 
+// Rota para buscar aluguéis por serialCode da betoneira
+router.get('/mixer/:serialCode/rentals', async (req, res) => {
+  try {
+    const rentals = await rentalService.getRentalsByMixerSerialCode(req.params.serialCode);
+    res.json(rentals);
+  } // eslint-disable-next-line no-unused-vars
+  catch (error) {
+    res.status(500).json({ error: 'Erro ao buscar aluguéis da betoneira.' });
+  }
+});
 
+// Rota para buscar detalhes de disponibilidade da betoneira
+router.get('/mixer/:serialCode/availability', async (req, res) => {
+  try {
+    const availabilityDetails = await rentalService.getMixerAvailabilityDetails(req.params.serialCode);
+    res.json(availabilityDetails);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Rota para atualizar um aluguel existente
+router.put('/:id', async (req, res) => {
+  try {
+    const updatedRental = await rentalService.updateRental(req.params.id, req.body);
+    res.json(updatedRental);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});

@@ -1,4 +1,6 @@
+
 import React, { useState, useEffect } from 'react';
+
 import styled from 'styled-components';
 import axios from 'axios';
 import { Modal } from '../components/Modal';
@@ -8,36 +10,58 @@ import { Input } from '../components/Input';
 import { FaPlus, FaEdit, FaTrash } from 'react-icons/fa';
 
 const PageContainer = styled.div`
-  padding: 2em;
-  text-align: center;
+  padding: 2rem;
+`;
+
+const Header = styled.header`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+
+  h1 {
+    font-size: 2.5rem;
+    color: var(--dark-gray);
+  }
 `;
 
 const TableContainer = styled.div`
-  margin-top: 2em;
+  background: var(--white);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
   overflow-x: auto;
 `;
 
 const StyledTable = styled.table`
   width: 100%;
   border-collapse: collapse;
-  margin: 0 auto;
-  max-width: 1200px;
+  text-align: left;
 
   th, td {
-    border: 1px solid #ddd;
-    padding: 8px;
-    text-align: left;
+    padding: 1rem;
+    border-bottom: 1px solid #e9ecef;
   }
 
   th {
-    background-color: #f2f2f2;
+    background-color: var(--light-gray);
+    color: var(--primary-gray);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+  }
+
+  tbody tr {
+    transition: background-color 0.2s ease-in-out;
+    &:hover {
+      background-color: #f8f9fa;
+    }
   }
 `;
 
 const ActionButton = styled(Button)`
-  margin: 0 5px;
-  padding: 5px 10px;
-  font-size: 0.8em;
+  margin: 0 4px;
+  padding: 8px 12px;
 `;
 
 export const AdminMixerManagementPage = () => {
@@ -45,8 +69,8 @@ export const AdminMixerManagementPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [currentMixer, setCurrentMixer] = useState(null); // Para edição
-  const [searchTerm, setSearchTerm] = useState(''); // Para pesquisa
+  const [currentMixer, setCurrentMixer] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const fetchMixers = async () => {
     try {
@@ -64,7 +88,7 @@ export const AdminMixerManagementPage = () => {
   }, []);
 
   const handleAddMixer = () => {
-    setCurrentMixer(null); // Limpa para adicionar novo
+    setCurrentMixer(null);
     setIsModalOpen(true);
   };
 
@@ -77,7 +101,7 @@ export const AdminMixerManagementPage = () => {
     if (window.confirm('Tem certeza que deseja deletar esta betoneira?')) {
       try {
         await axios.delete(`http://localhost:3001/mixers/${serialCode}`);
-        fetchMixers(); // Recarrega a lista
+        fetchMixers();
       } catch (err) {
         setError('Erro ao deletar betoneira: ' + err.message);
       }
@@ -87,65 +111,66 @@ export const AdminMixerManagementPage = () => {
   const handleSaveMixer = async (mixerData) => {
     try {
       if (currentMixer) {
-        // Edição
         await axios.put(`http://localhost:3001/mixers/${currentMixer.serialCode}`, mixerData);
       } else {
-        // Adição
         await axios.post('http://localhost:3001/mixers', mixerData);
       }
       setIsModalOpen(false);
-      fetchMixers(); // Recarrega a lista
+      fetchMixers();
     } catch (err) {
       setError('Erro ao salvar betoneira: ' + err.message);
     }
   };
 
   if (loading) {
-    return <PageContainer>Carregando betoneiras...</PageContainer>;
+    return <PageContainer><h1>Carregando...</h1></PageContainer>;
   }
 
   if (error) {
-    return <PageContainer style={{ color: 'red' }}>{error}</PageContainer>;
+    return <PageContainer><h1 style={{ color: 'red' }}>{error}</h1></PageContainer>;
   }
+
+  const filteredMixers = mixers.filter(mixer =>
+    mixer.serialCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    mixer.status.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <PageContainer>
-      <h1>Gerenciamento de Betoneiras</h1>
-      <Button onClick={handleAddMixer}><FaPlus /> Adicionar Nova Betoneira</Button>
+      <Header>
+        <h1>Gerenciamento de Betoneiras</h1>
+        <Button onClick={handleAddMixer} primary><FaPlus /> Adicionar</Button>
+      </Header>
       <Input
         type="text"
         placeholder="Pesquisar por Serial Code ou Status"
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
-        style={{ marginBottom: '1em', width: '300px' }}
+        style={{ marginBottom: '2rem', maxWidth: '400px' }}
       />
-
       <TableContainer>
         <StyledTable>
           <thead>
             <tr>
               <th>Serial Code</th>
-              <th>Capacidade (L)</th>
-              <th>Diária (R$)</th>
+              <th>Capacidade</th>
+              <th>Diária</th>
               <th>Status</th>
-              <th>Data de Criação</th>
+              <th>Criação</th>
               <th>Ações</th>
             </tr>
           </thead>
           <tbody>
-            {mixers.filter(mixer =>
-              mixer.serialCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-              mixer.status.toLowerCase().includes(searchTerm.toLowerCase())
-            ).map((mixer) => (
+            {filteredMixers.map((mixer) => (
               <tr key={mixer.serialCode}>
                 <td>{mixer.serialCode}</td>
-                <td>{mixer.capacityLiters}</td>
-                <td>{mixer.dailyRateBrl}</td>
+                <td>{mixer.capacityLiters} L</td>
+                <td>R$ {mixer.dailyRateBrl}</td>
                 <td>{mixer.status}</td>
                 <td>{new Date(mixer.createdAt).toLocaleDateString()}</td>
                 <td>
-                  <ActionButton onClick={() => handleEditMixer(mixer)}><FaEdit /> Editar</ActionButton>
-                  <ActionButton onClick={() => handleDeleteMixer(mixer.serialCode)}><FaTrash /> Deletar</ActionButton>
+                  <ActionButton onClick={() => handleEditMixer(mixer)} secondary><FaEdit /></ActionButton>
+                  <ActionButton onClick={() => handleDeleteMixer(mixer.serialCode)} danger><FaTrash /></ActionButton>
                 </td>
               </tr>
             ))}

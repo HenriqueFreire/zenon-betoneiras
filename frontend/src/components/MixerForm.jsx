@@ -1,4 +1,6 @@
+
 import React, { useState, useEffect } from 'react';
+
 import styled from 'styled-components';
 import { Input } from './Input';
 import { Button } from './Button';
@@ -6,11 +8,10 @@ import { Button } from './Button';
 const FormContainer = styled.form`
   display: flex;
   flex-direction: column;
-  gap: 1em;
-  background-color: #fff;
-  padding: 2em;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  gap: 1rem;
+  background-color: var(--white);
+  padding: 2rem;
+  border-radius: 12px;
   width: 100%;
   max-width: 500px;
 `;
@@ -18,23 +19,33 @@ const FormContainer = styled.form`
 const Title = styled.h2`
   margin: 0;
   text-align: center;
-  margin-bottom: 1em;
+  margin-bottom: 1.5rem;
+  color: var(--dark-gray);
 `;
 
-const Select = styled.select`
-    width: 100%;
-    padding: 0.75em;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 1em;
-    box-sizing: border-box;
+const StyledSelect = styled.select`
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--white);
+  color: var(--text-color);
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+
+  &:focus {
+    border-color: var(--primary-blue);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+  }
 `;
 
 const ButtonGroup = styled.div`
-    display: flex;
-    justify-content: flex-end;
-    gap: 1em;
-    margin-top: 1em;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.5rem;
 `;
 
 export const MixerForm = ({ mixer, onSave, onCancel }) => {
@@ -43,21 +54,20 @@ export const MixerForm = ({ mixer, onSave, onCancel }) => {
     model: '',
     capacityLiters: '',
     dailyRateBrl: '',
-    status: 'available',
+    status: 'disponível', // Corrigido para o valor em português
     imageUrl: '',
     description: '',
     power: '',
     voltage: '',
-    ...mixer,
   });
 
   const isEditing = !!mixer?.serialCode;
 
   useEffect(() => {
-    if (isEditing) {
+    if (mixer) {
       setFormData(mixer);
     }
-  }, [mixer, isEditing]);
+  }, [mixer]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -67,12 +77,12 @@ export const MixerForm = ({ mixer, onSave, onCancel }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     const dataToSubmit = {
-        ...formData,
-        capacityLiters: parseInt(formData.capacityLiters, 10),
-        dailyRateBrl: parseFloat(formData.dailyRateBrl),
-        power: formData.power ? parseFloat(formData.power) : null,
+      ...formData,
+      capacityLiters: parseInt(formData.capacityLiters, 10),
+      dailyRateBrl: parseFloat(formData.dailyRateBrl),
+      power: formData.power ? parseFloat(formData.power) : null,
     };
-    onSubmit(dataToSubmit);
+    onSave(dataToSubmit);
   };
 
   return (
@@ -82,18 +92,18 @@ export const MixerForm = ({ mixer, onSave, onCancel }) => {
       <Input name="model" placeholder="Modelo" value={formData.model} onChange={handleChange} required />
       <Input name="capacityLiters" type="number" placeholder="Capacidade (Litros)" value={formData.capacityLiters} onChange={handleChange} required />
       <Input name="dailyRateBrl" type="number" step="0.01" placeholder="Diária (R$)" value={formData.dailyRateBrl} onChange={handleChange} required />
-      <Select name="status" value={formData.status} onChange={handleChange}>
-        <option value="available">Disponível</option>
-        <option value="rented">Alugada</option>
-        <option value="maintenance">Em Manutenção</option>
-      </Select>
+      <StyledSelect name="status" value={formData.status} onChange={handleChange}>
+        <option value="disponível">Disponível</option>
+        <option value="alugada">Alugada</option>
+        <option value="em manutenção">Em Manutenção</option>
+      </StyledSelect>
       <Input name="imageUrl" placeholder="URL da Imagem" value={formData.imageUrl} onChange={handleChange} />
       <Input name="description" placeholder="Descrição" value={formData.description} onChange={handleChange} />
       <Input name="power" type="number" step="0.1" placeholder="Potência (HP)" value={formData.power} onChange={handleChange} />
       <Input name="voltage" placeholder="Voltagem" value={formData.voltage} onChange={handleChange} />
       <ButtonGroup>
         <Button type="button" onClick={onCancel} secondary>Cancelar</Button>
-        <Button type="submit">{isEditing ? 'Salvar Alterações' : 'Adicionar'}</Button>
+        <Button type="submit" primary>{isEditing ? 'Salvar Alterações' : 'Adicionar'}</Button>
       </ButtonGroup>
     </FormContainer>
   );

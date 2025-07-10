@@ -1,44 +1,70 @@
+
 import React, { useState, useEffect } from 'react';
+
 import styled from 'styled-components';
 import axios from 'axios';
 import { Button } from '../components/Button';
 import { Input } from '../components/Input';
 import { Modal } from '../components/Modal';
-import { ConfirmationModal } from '../components/ConfirmationModal';
+
 import { FaEdit } from 'react-icons/fa';
 import { RentalForm } from '../components/RentalForm';
+import { useSocket } from '../context/SocketContext'; // Importar useSocket
 
 const PageContainer = styled.div`
-  padding: 2em;
-  text-align: center;
+  padding: 2rem;
+`;
+
+const Header = styled.header`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+
+  h1 {
+    font-size: 2.5rem;
+    color: var(--dark-gray);
+  }
 `;
 
 const TableContainer = styled.div`
-  margin-top: 2em;
+  background: var(--white);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
   overflow-x: auto;
 `;
 
 const StyledTable = styled.table`
   width: 100%;
   border-collapse: collapse;
-  margin: 0 auto;
-  max-width: 1200px;
+  text-align: left;
 
   th, td {
-    border: 1px solid #ddd;
-    padding: 8px;
-    text-align: left;
+    padding: 1rem;
+    border-bottom: 1px solid #e9ecef;
+    vertical-align: middle;
   }
 
   th {
-    background-color: #f2f2f2;
+    background-color: var(--light-gray);
+    color: var(--primary-gray);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+  }
+
+  tbody tr {
+    transition: background-color 0.2s ease-in-out;
+    &:hover {
+      background-color: #f8f9fa;
+    }
   }
 `;
 
 const ActionButton = styled(Button)`
-  margin: 0 5px;
-  padding: 5px 10px;
-  font-size: 0.8em;
+  margin: 0 4px;
+  padding: 8px 12px;
 `;
 
 export const AdminRentalManagementPage = () => {
@@ -48,8 +74,8 @@ export const AdminRentalManagementPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentRental, setCurrentRental] = useState(null);
-  const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
-  const [rentalToDeleteId, setRentalToDeleteId] = useState(null);
+
+  const socket = useSocket(); // Usar o hook useSocket
 
   const fetchRentals = async () => {
     try {
@@ -67,105 +93,98 @@ export const AdminRentalManagementPage = () => {
 
   useEffect(() => {
     fetchRentals();
-  }, []);
+
+    if (socket) {
+      socket.on('RENTAL_CREATED', (rental) => {
+        alert(`Novo aluguel criado! ID: ${rental.id.slice(-8)}`);
+        fetchRentals(); // Atualiza a lista de aluguéis
+      });
+
+      socket.on('RENTAL_UPDATED', (rental) => {
+        alert(`Aluguel ${rental.id.slice(-8)} atualizado! Status: ${rental.status}`);
+        fetchRentals(); // Atualiza a lista de aluguéis
+      });
+    }
+
+    return () => {
+      if (socket) {
+        socket.off('RENTAL_CREATED');
+        socket.off('RENTAL_UPDATED');
+      }
+    };
+  }, [socket]); // Adicionar socket como dependência
 
   const handleEditRental = (rental) => {
     setCurrentRental(rental);
     setIsModalOpen(true);
   };
 
-  const handleDeleteRental = (rentalId) => {
-    setRentalToDeleteId(rentalId);
-    setIsConfirmationModalOpen(true);
-  };
-
-  const confirmDeleteRental = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      await axios.delete(`http://localhost:3001/rentals/${rentalToDeleteId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      fetchRentals();
-      setIsConfirmationModalOpen(false);
-      setRentalToDeleteId(null);
-    } catch (err) {
-      setError('Erro ao deletar aluguel: ' + err.message);
-    }
-  };
-
   const handleSaveRental = async (rentalData) => {
     try {
       const token = localStorage.getItem('token');
       if (currentRental) {
-        // Edição
         await axios.put(`http://localhost:3001/rentals/${currentRental.id}`, rentalData, {
           headers: { Authorization: `Bearer ${token}` }
         });
-      } else {
-        // Adição (se houver um formulário para adicionar aluguéis)
-        // await axios.post('http://localhost:3001/rentals', rentalData, {
-        //   headers: { Authorization: `Bearer ${token}` }
-        // });
       }
       setIsModalOpen(false);
-      fetchRentals();
+      // fetchRentals(); // Removido, pois o socket.on já fará isso
     } catch (err) {
       setError('Erro ao salvar aluguel: ' + err.message);
     }
   };
 
   if (loading) {
-    return <PageContainer>Carregando aluguéis...</PageContainer>;
+    return <PageContainer><h1>Carregando...</h1></PageContainer>;
   }
 
   if (error) {
-    return <PageContainer style={{ color: 'red' }}>{error}</PageContainer>;
+    return <PageContainer><h1 style={{ color: 'red' }}>{error}</h1></PageContainer>;
   }
+
+  const filteredRentals = rentals.filter(rental =>
+    rental.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    rental.user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    rental.concreteMixer.serialCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    rental.status.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <PageContainer>
-      <h1>Gerenciamento de Aluguéis</h1>
+      <Header>
+        <h1>Gerenciamento de Aluguéis</h1>
+      </Header>
       <Input
         type="text"
-        placeholder="Pesquisar por ID do Aluguel, Usuário ou Betoneira"
+        placeholder="Pesquisar por ID, Usuário, Betoneira ou Status"
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
-        style={{ marginBottom: '1em', width: '300px' }}
+        style={{ marginBottom: '2rem', maxWidth: '400px' }}
       />
-
       <TableContainer>
         <StyledTable>
           <thead>
             <tr>
-              <th>ID do Aluguel</th>
+              <th>ID</th>
               <th>Usuário</th>
-              <th>Betoneira (Serial)</th>
-              <th>Endereço de Entrega</th>
-              <th>Data Início</th>
-              <th>Data Fim</th>
-              <th>Preço Total (R$)</th>
+              <th>Betoneira</th>
+              <th>Período</th>
+              <th>Preço Total</th>
               <th>Status</th>
               <th>Ações</th>
             </tr>
           </thead>
           <tbody>
-            {rentals.filter(rental =>
-              rental.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-              rental.user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-              rental.concreteMixer.serialCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-              rental.status.toLowerCase().includes(searchTerm.toLowerCase())
-            ).map((rental) => (
+            {filteredRentals.map((rental) => (
               <tr key={rental.id}>
-                <td>{'...' + rental.id.slice(-8)}</td>
+                <td>{rental.id.slice(-8)}</td>
                 <td>{rental.user.name}</td>
                 <td>{rental.concreteMixer.serialCode}</td>
-                <td>{rental.deliveryAddress}</td>
-                <td>{new Date(rental.startDate).toLocaleDateString()}</td>
-                <td>{new Date(rental.endDate).toLocaleDateString()}</td>
-                <td>{rental.totalPriceBrl.toFixed(2)}</td>
+                <td>{`${new Date(rental.startDate).toLocaleDateString()} - ${new Date(rental.endDate).toLocaleDateString()}`}</td>
+                <td>R$ {rental.totalPriceBrl.toFixed(2)}</td>
                 <td>{rental.status}</td>
                 <td>
-                  <ActionButton onClick={() => handleEditRental(rental)}><FaEdit /> Editar</ActionButton>
+                  <ActionButton onClick={() => handleEditRental(rental)} secondary><FaEdit /></ActionButton>
                 </td>
               </tr>
             ))}
@@ -173,17 +192,9 @@ export const AdminRentalManagementPage = () => {
         </StyledTable>
       </TableContainer>
 
-      {/* Modal para edição de aluguel (ainda não implementado o formulário) */}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
         <RentalForm rental={currentRental} onSave={handleSaveRental} onCancel={() => setIsModalOpen(false)} />
       </Modal>
-
-      <ConfirmationModal
-        isOpen={isConfirmationModalOpen}
-        onClose={() => setIsConfirmationModalOpen(false)}
-        onConfirm={confirmDeleteRental}
-        message="Tem certeza que deseja deletar este aluguel? Esta ação não pode ser desfeita."
-      />
     </PageContainer>
   );
 };

@@ -43,7 +43,8 @@ router.get('/', async (req, res) => {
   try {
     const users = await userService.getAllUsers();
     res.json(users);
-  } catch (error) {
+  } // eslint-disable-next-line no-unused-vars
+  catch (error) {
     res.status(500).json({ error: 'Erro ao buscar os usuários.' });
   }
 });
@@ -57,7 +58,8 @@ router.get('/:id', async (req, res) => {
     } else {
       res.status(404).json({ error: 'Usuário não encontrado.' });
     }
-  } catch (error) {
+  } // eslint-disable-next-line no-unused-vars
+  catch (error) {
     res.status(500).json({ error: 'Erro ao buscar o usuário.' });
   }
 });
@@ -67,7 +69,8 @@ router.put('/:id', async (req, res) => {
   try {
     const updatedUser = await userService.updateUser(req.params.id, req.body);
     res.json(updatedUser);
-  } catch (error) {
+  } // eslint-disable-next-line no-unused-vars
+  catch (error) {
     res.status(400).json({ error: 'Não foi possível atualizar o usuário.' });
   }
 });

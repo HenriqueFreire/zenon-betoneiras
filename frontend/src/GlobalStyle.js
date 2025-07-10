@@ -1,15 +1,24 @@
 import { createGlobalStyle } from 'styled-components';
 
 export const GlobalStyle = createGlobalStyle`
+  :root {
+    --primary-blue: #007bff;
+    --primary-gray: #6c757d;
+    --white: #ffffff;
+    --light-gray: #f8f9fa;
+    --dark-gray: #343a40;
+    --text-color: #212529;
+  }
+
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
       'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
       sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #f0f2f5; /* Cor de fundo suave */
-    color: #333; /* Cor de texto padrão */
+    background-color: var(--light-gray);
+    color: var(--text-color);
   }
 
   code {
@@ -17,9 +26,8 @@ export const GlobalStyle = createGlobalStyle`
       monospace;
   }
 
-  /* Estilos globais para links */
   a {
-    color: #007bff;
+    color: var(--primary-blue);
     text-decoration: none;
 
     &:hover {
@@ -27,17 +35,14 @@ export const GlobalStyle = createGlobalStyle`
     }
   }
 
-  /* Estilos globais para botões */
   button {
     cursor: pointer;
-    border: none;
-    padding: 10px 15px;
-    border-radius: 5px;
-    transition: background-color 0.3s ease;
+    border-radius: 8px;
+    transition: all 0.2s ease-in-out;
 
     &:hover {
-      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     }
   }
 `;
-

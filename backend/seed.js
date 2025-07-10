@@ -16,7 +16,7 @@ async function main() {
 
   // Criar usuários
   const passwordHash = await bcrypt.hash('123456', 10);
-  const adminUser = await prisma.user.create({
+  const _adminUser = await prisma.user.create({
     data: {
       name: 'Alice Admin',
       email: 'admin@example.com',
@@ -128,11 +128,19 @@ async function main() {
   lastWeek.setDate(today.getDate() - 7);
 
   // Aluguel pendente
-  const rental1 = await prisma.rental.create({
+  const _rental1 = await prisma.rental.create({
     data: {
       userId: clientUser1.id,
       concreteMixerId: 'MOTOMIL-K57BBPP-001',
-      deliveryAddress: 'Rua A, 123 - Cidade X',
+      deliveryAddress: JSON.stringify({
+        street: 'Rua A',
+        number: '123',
+        complement: '',
+        neighborhood: 'Centro',
+        city: 'Cidade X',
+        state: 'XX',
+        zipCode: '00000-000',
+      }),
       startDate: today,
       endDate: nextWeek,
       totalPriceBrl: 150.0 * 7,
@@ -146,11 +154,19 @@ async function main() {
   });
 
   // Aluguel concluído
-  const rental2 = await prisma.rental.create({
+  const _rental2 = await prisma.rental.create({
     data: {
       userId: clientUser2.id,
       concreteMixerId: 'MOTOMIL-K8923-001',
-      deliveryAddress: 'Avenida B, 456 - Cidade Y',
+      deliveryAddress: JSON.stringify({
+        street: 'Avenida B',
+        number: '456',
+        complement: '',
+        neighborhood: 'Bairro Y',
+        city: 'Cidade Y',
+        state: 'YY',
+        zipCode: '11111-111',
+      }),
       startDate: twoWeeksAgo,
       endDate: lastWeek,
       totalPriceBrl: 80.0 * 7,
@@ -164,14 +180,22 @@ async function main() {
   });
 
   // Aluguel futuro
-  const rental3 = await prisma.rental.create({
+  const _rental3 = await prisma.rental.create({
     data: {
       userId: clientUser3.id,
       concreteMixerId: 'MAQTRON-M-120-001',
-      deliveryAddress: 'Praça C, 789 - Cidade Z',
-      startDate: nextWeek,
-      endDate: new Date(nextWeek.getDate() + 7),
-      totalPriceBrl: 65.0 * 7,
+      deliveryAddress: JSON.stringify({
+        street: 'Praça C',
+        number: '789',
+        complement: '',
+        neighborhood: 'Vila Z',
+        city: 'Cidade Z',
+        state: 'ZZ',
+        zipCode: '22222-222',
+      }),
+      startDate: lastWeek,
+      endDate: nextWeek,
+      totalPriceBrl: 65.0 * 14,
       status: 'pendente',
     },
   });

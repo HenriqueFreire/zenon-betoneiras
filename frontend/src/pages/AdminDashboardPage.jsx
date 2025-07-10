@@ -1,52 +1,51 @@
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+
 import styled from 'styled-components';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { Link } from 'react-router-dom';
+import { Button } from '../components/Button'; // Importando o componente Button
+import { useSocket } from '../context/SocketContext'; // Importar useSocket
 
 const DashboardContainer = styled.div`
-  text-align: center;
-  padding: 2em;
+  padding: 2rem;
+`;
+
+const Header = styled.header`
+  margin-bottom: 2rem;
+
+  h1 {
+    font-size: 2.5rem;
+    color: var(--dark-gray);
+  }
 `;
 
 const CardContainer = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2em;
-  margin-top: 2em;
-  justify-content: center;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
 `;
 
 const DashboardCard = styled.div`
-  background: white;
-  padding: 1.5em;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  background: var(--white);
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
   display: flex;
   flex-direction: column;
   align-items: center;
 
   h2 {
-    color: #333;
+    color: var(--dark-gray);
     margin-top: 0;
-    margin-bottom: 1em;
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
   }
+`;
 
-  .details-button {
-    background-color: #007bff;
-    color: white;
-    padding: 0.8em 1.5em;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 1em;
-    text-decoration: none;
-    margin-top: 1em;
-
-    &:hover {
-      background-color: #0056b3;
-    }
-  }
+const DetailsButton = styled(Button)`
+  margin-top: 1.5rem;
 `;
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
@@ -58,133 +57,117 @@ export const AdminDashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const socket = useSocket(); // Usar o hook useSocket
+
+  const fetchData = async () => {
+    try {
+      const [usersResponse, mixersResponse, rentalsResponse] = await Promise.all([
+        axios.get('http://localhost:3001/users'),
+        axios.get('http://localhost:3001/mixers'),
+        axios.get('http://localhost:3001/rentals'),
+      ]);
+
+      setUsersData([
+        { name: 'Clientes', value: usersResponse.data.filter(u => u.role === 'client').length },
+        { name: 'Admins', value: usersResponse.data.filter(u => u.role === 'admin').length },
+      ]);
+
+      setMixersData([
+        { name: 'Disponíveis', value: mixersResponse.data.filter(m => m.status === 'disponível').length },
+        { name: 'Alugadas', value: mixersResponse.data.filter(m => m.status === 'alugada').length },
+        { name: 'Manutenção', value: mixersResponse.data.filter(m => m.status === 'em manutenção').length },
+      ]);
+
+      setRentalsData([
+        { name: 'Pendentes', value: rentalsResponse.data.filter(r => r.status === 'pendente').length },
+        { name: 'Ativos', value: rentalsResponse.data.filter(r => r.status === 'ativo').length },
+        { name: 'Concluídos', value: rentalsResponse.data.filter(r => r.status === 'concluído').length },
+      ]);
+
+    } catch (err) {
+      setError('Erro ao carregar dados: ' + err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [usersResponse, mixersResponse, rentalsResponse] = await Promise.all([
-          axios.get('http://localhost:3001/users'),
-          axios.get('http://localhost:3001/mixers'),
-          axios.get('http://localhost:3001/rentals'),
-        ]);
+    fetchData();
 
-        // Processar dados de usuários
-        const totalUsers = usersResponse.data.length;
-        const adminUsers = usersResponse.data.filter(user => user.role === 'admin').length;
-        const clientUsers = totalUsers - adminUsers;
-        setUsersData([
-          { name: 'Clientes', value: clientUsers },
-          { name: 'Administradores', value: adminUsers },
-        ]);
+    if (socket) {
+      socket.on('RENTAL_CREATED', (rental) => {
+        alert(`Novo aluguel criado! ID: ${rental.id.slice(-8)}`);
+        fetchData(); // Atualiza os dados do dashboard
+      });
 
-        // Processar dados de betoneiras
-        const availableMixers = mixersResponse.data.filter(mixer => mixer.status === 'disponível').length;
-        const rentedMixers = mixersResponse.data.filter(mixer => mixer.status === 'alugada').length;
-        const maintenanceMixers = mixersResponse.data.filter(mixer => mixer.status === 'em manutenção').length;
-        setMixersData([
-          { name: 'Disponíveis', value: availableMixers },
-          { name: 'Alugadas', value: rentedMixers },
-          { name: 'Manutenção', value: maintenanceMixers },
-        ]);
+      socket.on('RENTAL_UPDATED', (rental) => {
+        alert(`Aluguel ${rental.id.slice(-8)} atualizado! Status: ${rental.status}`);
+        fetchData(); // Atualiza os dados do dashboard
+      });
+    }
 
-        // Processar dados de aluguéis
-        const pendingRentals = rentalsResponse.data.filter(rental => rental.status === 'pendente').length;
-        const activeRentals = rentalsResponse.data.filter(rental => rental.status === 'ativo').length;
-        const completedRentals = rentalsResponse.data.filter(rental => rental.status === 'concluído').length;
-        setRentalsData([
-          { name: 'Pendentes', value: pendingRentals },
-          { name: 'Ativos', value: activeRentals },
-          { name: 'Concluídos', value: completedRentals },
-        ]);
-
-      } catch (err) {
-        setError('Erro ao carregar dados: ' + err.message);
-      } finally {
-        setLoading(false);
+    return () => {
+      if (socket) {
+        socket.off('RENTAL_CREATED');
+        socket.off('RENTAL_UPDATED');
       }
     };
-
-    fetchData();
-  }, []);
+  }, [socket]); // Adicionar socket como dependência
 
   if (loading) {
-    return <DashboardContainer>Carregando dados...</DashboardContainer>;
+    return <DashboardContainer><h1>Carregando...</h1></DashboardContainer>;
   }
 
   if (error) {
-    return <DashboardContainer style={{ color: 'red' }}>{error}</DashboardContainer>;
+    return <DashboardContainer><h1 style={{ color: 'red' }}>{error}</h1></DashboardContainer>;
   }
 
   return (
     <DashboardContainer>
-      <h1>Painel de Administração</h1>
+      <Header>
+        <h1>Painel de Administração</h1>
+      </Header>
       <CardContainer>
         <DashboardCard>
           <h2>Betoneiras</h2>
-          <ResponsiveContainer width="100%" height={250}>
+          <ResponsiveContainer width="100%" height={300}>
             <PieChart>
-              <Pie
-                data={mixersData}
-                cx="50%"
-                cy="50%"
-                outerRadius={60}
-                fill="#8884d8"
-                dataKey="value"
-                label
-              >
-                {mixersData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                ))}
+              <Pie data={mixersData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} fill="#8884d8" label>
+                {mixersData.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
               </Pie>
-              <Legend layout="vertical" />
+              <Tooltip />
+              <Legend />
             </PieChart>
           </ResponsiveContainer>
-          <Link to="/admin/mixers" className="details-button">Detalhar Betoneiras</Link>
+          <DetailsButton as={Link} to="/admin/mixers" primary>Gerenciar Betoneiras</DetailsButton>
         </DashboardCard>
 
         <DashboardCard>
           <h2>Aluguéis</h2>
-          <ResponsiveContainer width="100%" height={250}>
+          <ResponsiveContainer width="100%" height={300}>
             <PieChart>
-              <Pie
-                data={rentalsData}
-                cx="50%"
-                cy="50%"
-                outerRadius={60}
-                fill="#8884d8"
-                dataKey="value"
-                label
-              >
-                {rentalsData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                ))}
+              <Pie data={rentalsData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} fill="#8884d8" label>
+                {rentalsData.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
               </Pie>
-              <Legend layout="vertical" />
+              <Tooltip />
+              <Legend />
             </PieChart>
           </ResponsiveContainer>
-          <Link to="/admin/rentals" className="details-button">Detalhar Aluguéis</Link>
+          <DetailsButton as={Link} to="/admin/rentals" primary>Gerenciar Aluguéis</DetailsButton>
         </DashboardCard>
 
         <DashboardCard>
           <h2>Usuários</h2>
-          <ResponsiveContainer width="100%" height={250}>
+          <ResponsiveContainer width="100%" height={300}>
             <PieChart>
-              <Pie
-                data={usersData}
-                cx="50%"
-                cy="50%"
-                outerRadius={60}
-                fill="#8884d8"
-                dataKey="value"
-                label
-              >
-                {usersData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                ))}
+              <Pie data={usersData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} fill="#8884d8" label>
+                {usersData.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
               </Pie>
-              <Legend layout="vertical" />
+              <Tooltip />
+              <Legend />
             </PieChart>
           </ResponsiveContainer>
-          <Link to="/admin/users" className="details-button">Detalhar Usuários</Link>
+          <DetailsButton as={Link} to="/admin/users" primary>Gerenciar Usuários</DetailsButton>
         </DashboardCard>
       </CardContainer>
     </DashboardContainer>

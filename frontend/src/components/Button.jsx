@@ -1,31 +1,36 @@
+import React from 'react';
 import styled from 'styled-components';
 
 export const Button = styled.button.withConfig({
   shouldForwardProp: (prop) => !['primary', 'secondary', 'danger'].includes(prop),
 })`
-  padding: 0.75em 1.5em;
+  padding: 12px 24px;
   border: none;
-  border-radius: 5px;
+  border-radius: 8px;
   cursor: pointer;
-  font-size: 1em;
-  transition: background-color 0.3s ease, opacity 0.3s ease;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--white);
+  transition: all 0.2s ease-in-out;
 
-  background-color: ${props => 
-    props.primary ? '#007bff' : 
-    props.secondary ? '#6c757d' : 
-    props.danger ? '#dc3545' : 
-    '#007bff'
+  background-color: ${
+    props => 
+      props.primary ? 'var(--primary-blue)' : 
+      props.secondary ? 'var(--primary-gray)' : 
+      props.danger ? 'var(--danger-color, #dc3545)' : /* Adicionando fallback */
+      'var(--primary-blue)'
   };
-  color: white;
 
   &:hover:not(:disabled) {
-    opacity: 0.9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
   }
 
   &:disabled {
-    background-color: #cccccc; /* Cinza mais claro */
-    color: #666666; /* Cor de texto mais escura para contraste */
+    background-color: #ccc;
+    color: #666;
     cursor: not-allowed;
-    opacity: 0.7; /* Opacidade para dar a sensação de desabilitado */
+    transform: none;
+    box-shadow: none;
   }
 `;

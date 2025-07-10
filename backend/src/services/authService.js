@@ -19,22 +19,29 @@ class AuthService {
    * @returns {Promise<string|null>} O token JWT se a autenticação for bem-sucedida, ou null.
    */
   async login(email, password) {
-    const user = await prisma.user.findUnique({ where: { email } });
+    try {
+      const user = await prisma.user.findUnique({ where: { email } });
 
-    if (!user) {
-      return null; // Usuário não encontrado
+      if (!user) {
+        console.log('Login attempt: User not found for email:', email);
+        return null; // Usuário não encontrado
+      }
+
+      const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
+
+      if (!isPasswordValid) {
+        console.log('Login attempt: Invalid password for user:', email);
+        return null; // Senha inválida
+      }
+
+      // Gera um token JWT
+      const token = jwt.sign({ userId: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '1h' });
+
+      return { token, userId: user.id, role: user.role };
+    } catch (error) {
+      console.error('AuthService login error (detailed):', error.message, error.stack); // Log mais detalhado
+      throw error; // Re-lança o erro para ser capturado pela rota
     }
-
-    const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
-
-    if (!isPasswordValid) {
-      return null; // Senha inválida
-    }
-
-    // Gera um token JWT
-    const token = jwt.sign({ userId: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '1h' });
-
-    return { token, userId: user.id, role: user.role };
   }
 }
 

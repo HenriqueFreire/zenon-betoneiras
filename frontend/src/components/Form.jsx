@@ -1,3 +1,4 @@
+
 import React from 'react';
 import styled from 'styled-components';
 
@@ -7,18 +8,19 @@ const FormContainer = styled.div`
   align-items: center;
   justify-content: center;
   min-height: 80vh;
-  `;
-  
-  const StyledForm = styled.form`
-  background: white;
-  padding: 2em;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  padding: 2rem;
+`;
+
+const StyledForm = styled.form`
+  background: var(--white);
+  padding: 2.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
-  gap: 1em;
-  width: 90%; /* Ocupa 90% da largura disponível */
-  width: 364px; /* Limita a largura máxima */
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 400px;
 `;
 
 export const Form = ({ children, onSubmit }) => {

@@ -1,39 +1,52 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom'; // Importa useNavigate
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+
 import styled from 'styled-components';
-import axios from 'axios'; // Importa axios
+import axios from 'axios';
 import { Form } from '../components/Form';
 import { Input } from '../components/Input';
 import { Button } from '../components/Button';
 
-const StyledLink = styled(Link)`
+const Title = styled.h2`
   text-align: center;
-  color: #007bff;
+  color: var(--dark-gray);
+  margin-bottom: 1rem;
+`;
+
+const LinkContainer = styled.div`
+  text-align: center;
+  margin-top: 1rem;
+`;
+
+const StyledLink = styled(Link)`
+  color: var(--primary-gray);
   text-decoration: none;
-  margin-top: 1em;
+  font-size: 0.9rem;
 
   &:hover {
+    color: var(--primary-blue);
     text-decoration: underline;
   }
 `;
 
-const StyledMessage = styled.p`
+const ErrorMessage = styled.p`
   text-align: center;
-  color: red;
-  font-weight: bold;
+  color: var(--danger-color, #dc3545);
+  font-weight: 500;
+  margin-top: 1rem;
 `;
 
 export const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
-  const { login } = useAuth(); // Use the login function from AuthContext
+  const { login } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage('');
-    
+
     try {
       const response = await axios.post('http://localhost:3001/users/login', {
         email,
@@ -41,19 +54,17 @@ export const LoginPage = () => {
       });
 
       const { token, userId, role } = response.data;
-      
-
-      login(token, { id: userId, role }); // Use the login function from AuthContext
+      login(token, { id: userId, role });
 
     } catch (error) {
-      console.error('Login error caught in frontend:', error.response?.data || error.message);
+      console.error('Login error:', error.response?.data || error.message);
       setMessage(error.response?.data?.error || 'Erro ao fazer login.');
     }
   };
 
   return (
     <Form onSubmit={handleSubmit}>
-      <h2 style={{ textAlign: 'center' }}>Login</h2>
+      <Title>Login</Title>
       <Input
         type="email"
         placeholder="Email"
@@ -68,10 +79,14 @@ export const LoginPage = () => {
         onChange={(e) => setPassword(e.target.value)}
         required
       />
-      <Button type="submit">Entrar</Button>
-      <StyledLink to="/register">Não tem uma conta? Registre-se</StyledLink>
-      <StyledLink to="/support">Esqueci minha senha</StyledLink>
-      {message && <StyledMessage>{message}</StyledMessage>}
+      <Button type="submit" primary>Entrar</Button>
+      <LinkContainer>
+        <StyledLink to="/register">Não tem uma conta? Registre-se</StyledLink>
+      </LinkContainer>
+      <LinkContainer>
+        <StyledLink to="/support">Esqueci minha senha</StyledLink>
+      </LinkContainer>
+      {message && <ErrorMessage>{message}</ErrorMessage>}
     </Form>
   );
 };

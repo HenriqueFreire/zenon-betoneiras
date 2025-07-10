@@ -1,26 +1,20 @@
-// backend/src/services/mixerService.js
-
 import { PrismaClient } from '@prisma/client';
-import { Subject } from '../lib/observer/observer.js';
+import { rentalService } from './rentalService.js'; // Importa o rentalService
+import { eventManager } from '../lib/observer/EventManager.js'; // Importar eventManager
 
 const prisma = new PrismaClient();
 
 /**
  * O MixerService gerencia a lógica de negócios para as betoneiras.
- * Ele atua como um Subject no padrão Observer, notificando os observadores sobre mudanças.
  */
-class MixerService extends Subject {
-  constructor() {
-    super();
-  }
-
+class MixerService {
   /**
    * Cria uma nova betoneira.
    * @param {object} data - Os dados da betoneira (model, capacityLiters, dailyRateBrl, status, imageUrl, description, power, voltage).
    * @returns {Promise<object>} A betoneira criada.
    */
   async createMixer(data) {
-    const { serialCode, model, capacityLiters, dailyRateBrl, status, imageUrl, description, power, voltage } = data;
+    const { serialCode, _model, capacityLiters, dailyRateBrl, status, imageUrl, description, power, voltage } = data;
     const concreteMixer = await prisma.concreteMixer.create({
       data: {
         serialCode,
@@ -33,17 +27,28 @@ class MixerService extends Subject {
         voltage,
       },
     });
-    // Notifica os observadores sobre a criação de uma nova betoneira
-    this.notify({ event: 'MIXER_CREATED', data: concreteMixer });
+    eventManager.notify('MIXER_CREATED', concreteMixer); // Notificar EventManager
     return concreteMixer;
   }
 
   /**
-   * Retorna todas as betoneiras.
-   * @returns {Promise<Array<object>>} Uma lista de todas as betoneiras.
+   * Retorna todas as betoneiras com seu status efetivo.
+   * @returns {Promise<Array<object>>} Uma lista de todas as betoneiras com effectiveStatus.
    */
   async getAllMixers() {
-    return prisma.concreteMixer.findMany();
+    try { // Adicionado try-catch para depuração
+      const mixers = await prisma.concreteMixer.findMany();
+      
+      const mixersWithAvailability = await Promise.all(mixers.map(async (mixer) => {
+        const { effectiveStatus } = await rentalService.getMixerAvailabilityDetails(mixer.serialCode);
+        return { ...mixer, status: effectiveStatus }; // Sobrescreve o status com o effectiveStatus
+      }));
+
+      return mixersWithAvailability;
+    } catch (error) {
+      console.error('Error in getAllMixers:', error.message, error.stack); // Log detalhado
+      throw error; // Re-lança o erro para ser capturado pela rota
+    }
   }
 
   /**
@@ -66,8 +71,7 @@ class MixerService extends Subject {
       where: { serialCode },
       data,
     });
-    // Notifica os observadores sobre a atualização (ex: disponibilidade)
-    this.notify({ event: 'MIXER_UPDATED', data: updatedMixer });
+    eventManager.notify('MIXER_UPDATED', updatedMixer); // Notificar EventManager
     return updatedMixer;
   }
 
@@ -77,9 +81,8 @@ class MixerService extends Subject {
    * @returns {Promise<void>}
    */
   async deleteMixer(serialCode) {
-    await prisma.concreteMixer.delete({ where: { serialCode } });
-    // Notifica os observadores sobre a deleção
-    this.notify({ event: 'MIXER_DELETED', data: { serialCode } });
+    const deletedMixer = await prisma.concreteMixer.delete({ where: { serialCode } });
+    eventManager.notify('MIXER_DELETED', deletedMixer); // Notificar EventManager
   }
 }
 

@@ -1,9 +1,14 @@
+
 import React, { useState, useEffect } from 'react';
+
 import styled from 'styled-components';
 import axios from 'axios';
 import { Button } from './Button';
 import { FaBucket, FaPlug } from 'react-icons/fa6';
 import { PiEngineFill } from "react-icons/pi";
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useSocket } from '../context/SocketContext'; // Importar useSocket
 
 const CatalogContainer = styled.div`
   padding: 2em;
@@ -112,26 +117,45 @@ export const MixerCatalog = () => {
   const [sortOrder, setSortOrder] = useState('asc');
   const [statusFilter, setStatusFilter] = useState('all'); // Estado para o filtro de status
 
-  useEffect(() => {
-    const fetchMixers = async () => {
-      try {
-        const response = await axios.get('http://localhost:3001/mixers');
-        setMixers(response.data);
-      } catch (err) {
-        setError('Erro ao carregar o catálogo de betoneiras.');
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const navigate = useNavigate();
+  const { isLoggedIn } = useAuth();
+  const { lastUpdate } = useSocket(); // Usar o hook useSocket para obter o gatilho de atualização
 
+  const fetchMixers = async () => {
+    try {
+      const response = await axios.get('http://localhost:3001/mixers');
+      setMixers(response.data);
+    } catch (err) {
+      setError('Erro ao carregar o catálogo de betoneiras.');
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchMixers();
-  }, []);
+  }, [lastUpdate]); // Adiciona lastUpdate como dependência para re-buscar os dados
 
   // Lógica de filtragem e ordenação
   const filteredAndSortedMixers = [...mixers]
     .filter(mixer => statusFilter === 'all' || mixer.status === statusFilter)
     .sort((a, b) => {
+      // Prioridade de status: disponível > alugada > em manutenção
+      const statusOrder = {
+        'disponível': 1,
+        'alugada': 2,
+        'em manutenção': 3,
+      };
+
+      const statusA = statusOrder[a.status] || 99; // Default para outros status
+      const statusB = statusOrder[b.status] || 99;
+
+      if (statusA !== statusB) {
+        return statusA - statusB;
+      }
+
+      // Se o status for o mesmo, aplica a ordenação secundária
       let valA = a[sortOption];
       let valB = b[sortOption];
 
@@ -156,6 +180,14 @@ export const MixerCatalog = () => {
   if (error) {
     return <CatalogContainer style={{ color: 'red' }}>{error}</CatalogContainer>;
   }
+
+  const handleReserveClick = (mixerSerialCode) => {
+    if (isLoggedIn) {
+      navigate(`/rentals/new?mixerId=${mixerSerialCode}`);
+    } else {
+      navigate('/login');
+    }
+  };
 
   return (
     <CatalogContainer>
@@ -204,7 +236,10 @@ export const MixerCatalog = () => {
               </MixerAttributes>
               <DailyRateContainer>
                 <p><span>R${mixer.dailyRateBrl.toFixed(2)}</span>/dia</p>
-                <Button disabled={mixer.status === 'em manutenção'}>
+                <Button 
+                  disabled={mixer.status === 'em manutenção'}
+                  onClick={() => handleReserveClick(mixer.serialCode)}
+                >
                   Reserve Agora!  
                 </Button>
               </DailyRateContainer>

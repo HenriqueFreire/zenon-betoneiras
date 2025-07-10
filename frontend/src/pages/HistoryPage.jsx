@@ -1,4 +1,6 @@
+
 import React, { useState, useEffect } from 'react';
+
 import styled from 'styled-components';
 import axios from 'axios';
 
@@ -40,7 +42,11 @@ export const HistoryPage = () => {
 
   useEffect(() => {
     const fetchRentals = async () => {
-      const userId = localStorage.getItem('userId');
+      const storedUserData = localStorage.getItem('userData');
+      let userId = null;
+      if (storedUserData) {
+        userId = JSON.parse(storedUserData).id;
+      }
       const token = localStorage.getItem('token');
 
       if (!userId || !token) {
@@ -81,8 +87,8 @@ export const HistoryPage = () => {
         rentals.map((rental) => (
           <RentalCard key={rental.id}>
             <h3>Aluguel ID: {rental.id}</h3>
-            <p><span>Betoneira:</span> {rental.concreteMixer?.model} ({rental.concreteMixer?.serialCode})</p>
-            <p><span>Endereço de Entrega:</span> {rental.deliveryAddress}</p>
+            <p><span>Betoneira:</span> {rental.concreteMixer?.model}</p>
+            <p><span>Endereço de Entrega:</span> {rental.deliveryAddress.street}, {rental.deliveryAddress.number} {rental.deliveryAddress.complement && `(${rental.deliveryAddress.complement})`} - {rental.deliveryAddress.neighborhood}, {rental.deliveryAddress.city} - {rental.deliveryAddress.state}, {rental.deliveryAddress.zipCode}</p>
             <p><span>Período:</span> {new Date(rental.startDate).toLocaleDateString()} - {new Date(rental.endDate).toLocaleDateString()}</p>
             <p><span>Preço Total:</span> R$ {rental.totalPriceBrl.toFixed(2)}</p>
             <p><span>Status:</span> {rental.status}</p>
@@ -92,4 +98,3 @@ export const HistoryPage = () => {
     </HistoryContainer>
   );
 };
-

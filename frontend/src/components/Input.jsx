@@ -1,18 +1,21 @@
+import React from 'react';
 import styled from 'styled-components';
 
 export const Input = styled.input`
-  padding: 10px;
-  border: 2px solid #ccc;
-  border-radius: 5px;
-  font-size: 1em;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
   width: 100%;
-  box-sizing: border-box; /* Garante que padding e border sejam incluídos na largura total */
-  background-color: white;
-  color: black; /* Define a cor do texto como preto */
+  box-sizing: border-box;
+  background-color: var(--white);
+  color: var(--text-color);
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
 
   &:focus {
-    border-color: #007bff;
+    border-color: var(--primary-blue);
     outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
   }
 `;
 

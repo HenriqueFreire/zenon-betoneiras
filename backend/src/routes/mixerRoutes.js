@@ -10,7 +10,8 @@ export const router = Router();
   try {
     const mixer = await mixerService.createMixer(req.body);
     res.status(201).json(mixer);
-  } catch (error) {
+  } // eslint-disable-next-line no-unused-vars
+  catch (error) {
     res.status(400).json({ error: 'Não foi possível criar a betoneira.' });
   }
 });
@@ -20,7 +21,8 @@ router.get('/', async (req, res) => {
   try {
     const mixers = await mixerService.getAllMixers();
     res.json(mixers);
-  } catch (error) {
+  } // eslint-disable-next-line no-unused-vars
+  catch (error) {
     res.status(500).json({ error: 'Erro ao buscar as betoneiras.' });
   }
 });
@@ -34,7 +36,8 @@ router.get('/:serialCode', async (req, res) => {
     } else {
       res.status(404).json({ error: 'Betoneira não encontrada.' });
     }
-  } catch (error) {
+  } // eslint-disable-next-line no-unused-vars
+  catch (error) {
     res.status(500).json({ error: 'Erro ao buscar a betoneira.' });
   }
 });
@@ -44,7 +47,8 @@ router.put('/:serialCode', async (req, res) => {
   try {
     const updatedMixer = await mixerService.updateMixer(req.params.serialCode, req.body);
     res.json(updatedMixer);
-  } catch (error) {
+  } // eslint-disable-next-line no-unused-vars
+  catch (error) {
     res.status(400).json({ error: 'Não foi possível atualizar a betoneira.' });
   }
 });
@@ -54,9 +58,8 @@ router.delete('/:serialCode', async (req, res) => {
   try {
     await mixerService.deleteMixer(req.params.serialCode);
     res.status(204).send(); // Sem conteúdo
-  } catch (error) {
+  } // eslint-disable-next-line no-unused-vars
+  catch (error) {
     res.status(500).json({ error: 'Erro ao deletar a betoneira.' });
   }
 });
-
-
