@@ -10,12 +10,8 @@ const prisma = new PrismaClient();
  * Ele publica eventos para o EventManager sobre mudanças nos aluguéis.
  */
 class RentalService {
-  constructor() {
-    // Não precisa mais chamar super() ou gerenciar observers diretamente
-  }
-
   /**
-   * Cria um novo aluguel.
+   * Cria um novo aluguel dentro de uma transação para garantir atomicidade.
    * @param {object} data - Os dados do aluguel.
    * @returns {Promise<object>} O aluguel criado.
    * @throws {Error} Se a betoneira não estiver disponível.
@@ -23,44 +19,46 @@ class RentalService {
   async createRental(data) {
     const { userId, concreteMixerSerialCode, deliveryAddress: addressObject, startDate, endDate, totalPriceBrl, status } = data;
 
-    // Etapa 1: Validação de Disponibilidade Detalhada
-    const availability = await this.getMixerAvailabilityDetails(concreteMixerSerialCode);
+    // Envolve toda a lógica em uma transação para garantir a atomicidade.
+    return prisma.$transaction(async (tx) => {
+      // Etapa 1: Validação de Disponibilidade Detalhada (usando o cliente transacional 'tx')
+      const availability = await this.getMixerAvailabilityDetails(concreteMixerSerialCode, tx);
 
-    // Rejeita se a betoneira estiver em manutenção
-    if (availability.effectiveStatus === 'em manutenção') {
-      throw new Error('A betoneira selecionada está em manutenção e não pode ser alugada.');
-    }
-
-    // Verifica se as datas solicitadas estão disponíveis
-    const requestedStartDate = new Date(startDate);
-    const requestedEndDate = new Date(endDate);
-    let loopDate = new Date(requestedStartDate);
-
-    while (loopDate <= requestedEndDate) {
-      const formattedDate = loopDate.toISOString().split('T')[0];
-      if (availability.excludedDates.includes(formattedDate)) {
-        throw new Error(`A betoneira não está disponível para a data ${formattedDate}. Por favor, selecione outro período.`);
+      // Rejeita se a betoneira estiver em manutenção
+      if (availability.effectiveStatus === 'em manutenção') {
+        throw new Error('A betoneira selecionada está em manutenção e não pode ser alugada.');
       }
-      loopDate.setDate(loopDate.getDate() + 1);
-    }
 
-    // Etapa 2: Criação do Aluguel
-    // Se todas as validações passaram, o aluguel pode ser criado com segurança.
-    const rental = await prisma.rental.create({
-      data: {
-        userId,
-        concreteMixerId: concreteMixerSerialCode,
-        deliveryAddress: JSON.stringify(addressObject),
-        startDate: requestedStartDate, // Usa o objeto Date
-        endDate: requestedEndDate,     // Usa o objeto Date
-        totalPriceBrl,
-        status: status || 'pendente',
-      },
+      // Verifica se as datas solicitadas estão disponíveis
+      const requestedStartDate = new Date(startDate);
+      const requestedEndDate = new Date(endDate);
+      let loopDate = new Date(requestedStartDate);
+
+      while (loopDate <= requestedEndDate) {
+        const formattedDate = loopDate.toISOString().split('T')[0];
+        if (availability.excludedDates.includes(formattedDate)) {
+          throw new Error(`A betoneira não está disponível para a data ${formattedDate}. Por favor, selecione outro período.`);
+        }
+        loopDate.setDate(loopDate.getDate() + 1);
+      }
+
+      // Etapa 2: Criação do Aluguel (usando o cliente transacional 'tx')
+      const rental = await tx.rental.create({
+        data: {
+          userId,
+          concreteMixerId: concreteMixerSerialCode,
+          deliveryAddress: JSON.stringify(addressObject),
+          startDate: requestedStartDate,
+          endDate: requestedEndDate,
+          totalPriceBrl,
+          status: status || 'pendente',
+        },
+      });
+
+      // Notifica os observadores sobre o novo aluguel
+      eventManager.notify('RENTAL_CREATED', rental);
+      return rental;
     });
-
-    // Notifica os observadores sobre o novo aluguel
-    eventManager.notify('RENTAL_CREATED', rental);
-    return rental;
   }
 
   /**
@@ -79,15 +77,13 @@ class RentalService {
       where: { id },
       data: {
         ...data,
-        // Garante que deliveryAddress seja stringified se for um objeto
         ...(data.deliveryAddress && typeof data.deliveryAddress === 'object' ? { deliveryAddress: JSON.stringify(data.deliveryAddress) } : {}),
-        // Converte datas para o formato correto se forem strings
         ...(data.startDate && typeof data.startDate === 'string' ? { startDate: new Date(data.startDate) } : {}),
         ...(data.endDate && typeof data.endDate === 'string' ? { endDate: new Date(data.endDate) } : {}),
       },
     });
 
-    eventManager.notify('RENTAL_UPDATED', updatedRental); // Notifica o EventManager
+    eventManager.notify('RENTAL_UPDATED', updatedRental);
     return updatedRental;
   }
 
@@ -102,22 +98,9 @@ class RentalService {
       try {
         parsedAddress = JSON.parse(rental.deliveryAddress);
       } catch (e) {
-        console.error(`Error parsing deliveryAddress for rental ID ${rental.id}:`, e);
-        parsedAddress = {
-          street: rental.deliveryAddress,
-          number: '',
-          complement: '',
-          neighborhood: '',
-          city: '',
-          state: '',
-          zipCode: '',
-          raw: rental.deliveryAddress
-        };
+        parsedAddress = { raw: rental.deliveryAddress };
       }
-      return {
-        ...rental,
-        deliveryAddress: parsedAddress,
-      };
+      return { ...rental, deliveryAddress: parsedAddress };
     });
   }
 
@@ -132,25 +115,13 @@ class RentalService {
       include: { user: true, concreteMixer: true } 
     });
     if (rental) {
-      let parsedAddress;
       try {
-        parsedAddress = JSON.parse(rental.deliveryAddress);
+        rental.deliveryAddress = JSON.parse(rental.deliveryAddress);
       } catch (e) {
-        console.error(`Error parsing deliveryAddress for rental ID ${rental.id}:`, e);
-        parsedAddress = {
-          street: rental.deliveryAddress,
-          number: '',
-          complement: '',
-          neighborhood: '',
-          city: '',
-          state: '',
-          zipCode: '',
-          raw: rental.deliveryAddress
-        };
+        rental.deliveryAddress = { raw: rental.deliveryAddress };
       }
-      return { ...rental, deliveryAddress: parsedAddress };
     }
-    return null;
+    return rental;
   }
 
   /**
@@ -164,77 +135,62 @@ class RentalService {
       include: { user: true, concreteMixer: true },
     });
     return rentals.map(rental => {
-      let parsedAddress;
       try {
-        parsedAddress = JSON.parse(rental.deliveryAddress);
+        rental.deliveryAddress = JSON.parse(rental.deliveryAddress);
       } catch (e) {
-        console.error(`Error parsing deliveryAddress for rental ID ${rental.id}:`, e);
-        parsedAddress = {
-          street: rental.deliveryAddress,
-          number: '',
-          complement: '',
-          neighborhood: '',
-          city: '',
-          state: '',
-          zipCode: '',
-          raw: rental.deliveryAddress
-        };
+        rental.deliveryAddress = { raw: rental.deliveryAddress };
       }
-      return {
-        ...rental,
-        deliveryAddress: parsedAddress,
-      };
+      return rental;
     });
   }
 
   /**
    * Busca aluguéis por código de série da betoneira.
    * @param {string} concreteMixerSerialCode - O código de série da betoneira.
+   * @param {object} [prismaClient=prisma] - O cliente Prisma a ser usado (para transações).
    * @returns {Promise<Array<object>>} Uma lista de aluguéis da betoneira.
    */
-  async getRentalsByMixerSerialCode(concreteMixerSerialCode) {
-    return prisma.rental.findMany({
+  async getRentalsByMixerSerialCode(concreteMixerSerialCode, prismaClient = prisma) {
+    return prismaClient.rental.findMany({
       where: { concreteMixerId: concreteMixerSerialCode },
-      select: { startDate: true, endDate: true }, // Retorna apenas as datas
+      select: { startDate: true, endDate: true },
     });
   }
 
   /**
    * Retorna detalhes de disponibilidade de uma betoneira, incluindo datas excluídas e status efetivo.
    * @param {string} mixerSerialCode - O código de série da betoneira.
+   * @param {object} [prismaClient=prisma] - O cliente Prisma a ser usado (para transações).
    * @returns {Promise<object>} Objeto com excludedDates e effectiveStatus.
    */
-  async getMixerAvailabilityDetails(mixerSerialCode) {
-    const concreteMixer = await prisma.concreteMixer.findUnique({ where: { serialCode: mixerSerialCode } });
+  async getMixerAvailabilityDetails(mixerSerialCode, prismaClient = prisma) {
+    const concreteMixer = await prismaClient.concreteMixer.findUnique({ where: { serialCode: mixerSerialCode } });
 
     if (!concreteMixer) {
       throw new Error('Betoneira não encontrada.');
     }
 
-    const rentedPeriods = await this.getRentalsByMixerSerialCode(mixerSerialCode);
+    const rentedPeriods = await this.getRentalsByMixerSerialCode(mixerSerialCode, prismaClient);
 
     const datesToExclude = [];
     rentedPeriods.forEach(rental => {
       let rentalStartDate = new Date(rental.startDate);
       let rentalEndDate = new Date(rental.endDate);
 
-      // Adiciona 2 dias à data final do aluguel para exclusão
       let extendedEndDate = new Date(rentalEndDate);
       extendedEndDate.setDate(rentalEndDate.getDate() + 2);
 
-      // Exclui 2 dias antes da data de início do aluguel
       let extendedStartDate = new Date(rentalStartDate);
       extendedStartDate.setDate(rentalStartDate.getDate() - 2);
 
       let currentDate = extendedStartDate;
       while (currentDate <= extendedEndDate) {
-        datesToExclude.push(currentDate.toISOString().split('T')[0]); // Formato YYYY-MM-DD
+        datesToExclude.push(currentDate.toISOString().split('T')[0]);
         currentDate.setDate(currentDate.getDate() + 1);
       }
     });
 
-    // Determinar o effectiveStatus
-    let effectiveStatus = concreteMixer.status; // Começa com o status atual da betoneira
+    let effectiveStatus = concreteMixer.status;
 
     if (concreteMixer.status !== 'em manutenção') {
       const today = new Date();
@@ -259,5 +215,4 @@ class RentalService {
   }
 }
 
-// Exporta uma instância única do serviço (Singleton)
 export const rentalService = new RentalService();
