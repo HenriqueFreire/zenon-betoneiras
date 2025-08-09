@@ -1,21 +1,21 @@
-// backend/src/routes/rentalRoutes.js
-
 import { Router } from 'express';
 import { rentalService } from '../services/rentalService.js';
 import { authenticateToken } from '../middleware/authenticateToken.js';
 import { authorizeAdmin } from '../middleware/authorizeAdmin.js';
+import { validate } from '../middleware/validateRequest.js';
+import { createRentalSchema } from '../lib/validators/rentalValidators.js';
 
 export const router = Router();
 
-// Rota para criar um novo aluguel (Protegida - Usuário Logado)
-router.post('/', authenticateToken, async (req, res) => {
+// Rota para criar um novo aluguel (Protegida - Usuário Logado) - com validação
+router.post('/', authenticateToken, validate(createRentalSchema), async (req, res, next) => {
   try {
     // Adiciona o ID do usuário logado ao corpo da requisição para garantir que o aluguel seja associado a ele.
     const rentalData = { ...req.body, userId: req.user.id };
     const rental = await rentalService.createRental(rentalData);
     res.status(201).json(rental);
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    next(error);
   }
 });
 
@@ -30,22 +30,10 @@ router.get('/', authenticateToken, authorizeAdmin, async (req, res) => {
 });
 
 // Rota para buscar um aluguel por ID (Protegida - Dono do Aluguel ou Admin)
-router.get('/:id', authenticateToken, async (req, res) => {
-  try {
-    const rental = await rentalService.getRentalById(req.params.id);
-    if (rental) {
-      // Verifica se o usuário logado é o dono do aluguel ou um admin
-      if (req.user.id === rental.userId || req.user.role === 'ADMIN') {
-        res.json(rental);
-      } else {
-        res.status(403).json({ error: 'Acesso negado.' });
-      }
-    } else {
-      res.status(404).json({ error: 'Aluguel não encontrado.' });
-    }
-  } catch (error) {
-    res.status(500).json({ error: 'Erro ao buscar o aluguel.' });
-  }
+router.get('/:id', authenticateToken, authorizeRentalOwner, (req, res) => {
+  // A autorização e a busca do aluguel já foram feitas pelo middleware.
+  // O aluguel está disponível em req.rental.
+  res.json(req.rental);
 });
 
 // Rota para buscar aluguéis por ID de usuário (Protegida - Dono ou Admin)

@@ -10,12 +10,33 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Definição dos Enums para garantir a integridade dos dados
+
+enum Role {
+  ADMIN
+  CLIENT
+}
+
+enum MixerStatus {
+  disponível
+  alugada
+  em_manutenção @map("em manutenção")
+}
+
+enum RentalStatus {
+  pendente
+  confirmado
+  entregue
+  devolvido
+  cancelado
+}
+
 model User {
   id           String   @id @default(uuid())
   name         String
   email        String   @unique
   passwordHash String   @map("password_hash")
-  role         String
+  role         Role     @default(CLIENT)
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
   rentals      Rental[]
@@ -24,38 +45,57 @@ model User {
 }
 
 model ConcreteMixer {
-  serialCode     String   @id @map("serial_code")
+  serialCode     String      @id @map("serial_code")
   model          String
-  capacityLiters Int      @map("capacity_liters")
-  dailyRateBrl   Float    @map("daily_rate_brl")
-  status         String
-  imageUrl       String?  @map("image_url")
+  capacityLiters Int         @map("capacity_liters")
+  dailyRateBrl   Float       @map("daily_rate_brl")
+  status         MixerStatus @default(disponível)
+  imageUrl       String?     @map("image_url")
   description    String?
-  power          Float?   @map("power")
+  power          Float?      @map("power")
   voltage        String?
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
   rentals        Rental[]
 
   @@map("concrete_mixers")
 }
 
 model Rental {
-  id              String   @id @default(uuid())
-  userId          String   @map("user_id")
-  concreteMixerId String   @map("concrete_mixer_id")
-  deliveryAddress String @map("delivery_address")
-  startDate       DateTime @map("start_date")
-  endDate         DateTime @map("end_date")
-  totalPriceBrl   Float    @map("total_price_brl")
-  status          String
-  createdAt       DateTime @default(now()) @map("created_at")
-  updatedAt       DateTime @updatedAt @map("updated_at")
+  id              String       @id @default(uuid())
+  userId          String       @map("user_id")
+  concreteMixerId String       @map("concrete_mixer_id")
+  startDate       DateTime     @map("start_date")
+  endDate         DateTime     @map("end_date")
+  totalPriceBrl   Float        @map("total_price_brl")
+  status          RentalStatus @default(pendente)
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
 
   user          User          @relation(fields: [userId], references: [id])
   concreteMixer ConcreteMixer @relation(fields: [concreteMixerId], references: [serialCode])
 
+  // Relação com o novo modelo Address
+  addressId String  @map("address_id")
+  address   Address @relation(fields: [addressId], references: [id])
+
   @@map("rentals")
+}
+
+model Address {
+  id           String  @id @default(uuid())
+  street       String
+  number       String
+  complement   String?
+  neighborhood String
+  city         String
+  state        String
+  zipCode      String  @map("zip_code")
+
+  // Relação de volta para Rental (um endereço pode estar em múltiplos aluguéis)
+  rentals Rental[]
+
+  @@map("addresses")
 }
 
 
