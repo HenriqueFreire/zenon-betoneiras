@@ -57,19 +57,20 @@ export const AdminDashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const socket = useSocket(); // Usar o hook useSocket
+  const { socket } = useSocket(); // Usar o hook useSocket
 
   const fetchData = async () => {
     try {
+      const token = localStorage.getItem('token');
       const [usersResponse, mixersResponse, rentalsResponse] = await Promise.all([
-        axios.get('http://localhost:3001/users'),
-        axios.get('http://localhost:3001/mixers'),
-        axios.get('http://localhost:3001/rentals'),
+        axios.get('http://localhost:3001/api/users', { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get('http://localhost:3001/api/mixers', { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get('http://localhost:3001/api/rentals', { headers: { Authorization: `Bearer ${token}` } }),
       ]);
 
       setUsersData([
-        { name: 'Clientes', value: usersResponse.data.filter(u => u.role === 'client').length },
-        { name: 'Admins', value: usersResponse.data.filter(u => u.role === 'admin').length },
+        { name: 'Clientes', value: usersResponse.data.filter(u => u.role.toLowerCase() === 'client').length },
+        { name: 'Admins', value: usersResponse.data.filter(u => u.role.toLowerCase() === 'admin').length },
       ]);
 
       setMixersData([

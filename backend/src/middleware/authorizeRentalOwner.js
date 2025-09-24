@@ -20,7 +20,7 @@ export const authorizeRentalOwner = async (req, res, next) => {
     req.rental = rental;
 
     // Permite o acesso se o usuário for o dono do aluguel ou um admin
-    if (user.id === rental.userId || user.role === 'ADMIN') {
+    if (user.userId === rental.userId || user.role === 'ADMIN') {
       return next(); // Usuário autorizado, continua para a rota
     }
 

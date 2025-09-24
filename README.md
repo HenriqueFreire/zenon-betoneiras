@@ -1,39 +1,58 @@
-
-#  Zenon Betoneiras: Sistema de Aluguel de Betoneiras
+# Zenon: Aluguel de Betoneiras
 
 ![Banner da Aplicação](frontend/src/images/banner.png)
 
+[![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Express.js](https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
+[![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/index.html)
+[![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?style=for-the-badge&logo=socket.io&logoColor=white)](https://socket.io/)
+[![Nix](https://img.shields.io/badge/Nix-5277C3?style=for-the-badge&logo=nixos&logoColor=white)](https://nixos.org/)
+[![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)](https://git-scm.com/)
+
 ## 📖 Índice
 
-- [ Zenon Betoneiras: Sistema de Aluguel de Betoneiras](#-beton-locadora-sistema-de-aluguel-de-betoneiras)
-  - [ 📖 Índice](#-índice)
-  - [ 🎯 Sobre o Projeto](#-sobre-o-projeto)
-  - [ ✨ Funcionalidades Principais](#-funcionalidades-principais)
-  - [ 🛠️ Tecnologias e Arquitetura](#️-tecnologias-e-arquitetura)
-    - [ **Backend**](#-backend)
-    - [ **Frontend**](#-frontend)
-    - [ **Ambiente de Desenvolvimento**](#-ambiente-de-desenvolvimento)
-  - [ 🏗️ Conceitos de Arquitetura Aplicados](#️-conceitos-de-arquitetura-aplicados)
-    - [ **Padrão Observer**](#-padrão-observer)
-  - [ 🚀 Como Executar o Projeto](#-como-executar-o-projeto)
-    - [ **Pré-requisitos**](#-pré-requisitos)
-    - [ **1. Clone o Repositório**](#-1-clone-o-repositório)
-    - [ **2. Configure o Ambiente Backend**](#-2-configure-o-ambiente-backend)
-    - [ **3. Configure o Ambiente Frontend**](#-3-configure-o-ambiente-frontend)
-    - [ **4. Execute a Aplicação**](#-4-execute-a-aplicação)
-  - [ <caption> Tabela com as principais rotas da API </caption>](#-tabela-com-as-principais-rotas-da-api-)
-    - [ **Autenticação e Usuários**](#-autenticação-e-usuários)
-    - [ **Betoneiras (Mixers)**](#-betoneiras-mixers)
-    - [ **Aluguéis (Rentals)**](#-aluguéis-rentals)
-  - [ 📄 Licença](#-licença)
+- [Zenon: Aluguel de Betoneiras](#zenon-aluguel-de-betoneiras)
+  - [📖 Índice](#-índice)
+  - [🎯 Sobre o Projeto](#-sobre-o-projeto)
+  - [🏁 Status do Projeto](#-status-do-projeto)
+  - [✨ Funcionalidades Principais](#-funcionalidades-principais)
+  - [📸 Screenshots](#-screenshots)
+  - [🛠️ Tecnologias e Arquitetura](#️-tecnologias-e-arquitetura)
+    - [**Backend**](#-backend)
+    - [**Frontend**](#-frontend)
+    - [**Ambiente de Desenvolvimento**](#-ambiente-de-desenvolvimento)
+  - [🏗️ Conceitos de Arquitetura Aplicados](#️-conceitos-de-arquitetura-aplicados)
+    - [**Padrão Observer**](#-padrão-observer)
+  - [🚀 Como Executar o Projeto](#-como-executar-o-projeto)
+    - [**Pré-requisitos**](#-pré-requisitos)
+    - [**1. Clone o Repositório**](#-1-clone-o-repositório)
+    - [**2. Configure o Ambiente Backend**](#-2-configure-o-ambiente-backend)
+    - [**3. Configure o Ambiente Frontend**](#-3-configure-o-ambiente-frontend)
+    - [**4. Execute a Aplicação**](#-4-execute-a-aplicação)
+  - [<caption> Tabela com as principais rotas da API </caption>](#-tabela-com-as-principais-rotas-da-api-)
+    - [**Autenticação e Usuários**](#-autenticação-e-usuários)
+    - [**Betoneiras (Mixers)**](#-betoneiras-mixers)
+    - [**Aluguéis (Rentals)**](#-aluguéis-rentals)
+  - [🔮 Próximos Passos (MVP)](#-próximos-passos-mvp)
+  - [📄 Licença](#-licença)
 
 ---
 
 ## 🎯 Sobre o Projeto
 
-**Zenon Betoneiras** é uma aplicação web full-stack projetada para gerenciar o aluguel de betoneiras. A plataforma atende a dois tipos de perfis: **clientes**, que podem alugar equipamentos, e **administradores**, que gerenciam o inventário, os usuários e os aluguéis.
+**Zenon Aluguel de Betoneiras** é uma aplicação web full-stack projetada para gerenciar o aluguel de betoneiras. A plataforma atende a dois tipos de perfis: **clientes**, que podem alugar equipamentos, e **administradores**, que gerenciam o inventário, os usuários e os aluguéis.
 
 O sistema foi construído com uma arquitetura moderna, utilizando **Node.js** e **Express** no backend, com o ORM **Prisma** para interagir com um banco de dados **SQLite**. O frontend é uma Single Page Application (SPA) reativa, desenvolvida com **React** e estilizada com **Styled-Components**.
+
+---
+
+## 🏁 Status do Projeto
+
+> **Protótipo Finalizado**
+
+Este projeto é um protótipo completo e funcional, demonstrando todas as funcionalidades principais descritas abaixo. O objetivo foi construir uma base sólida e bem arquitetada que pode ser estendida para um produto mínimo viável (MVP).
 
 ---
 
@@ -45,8 +64,23 @@ O sistema foi construído com uma arquitetura moderna, utilizando **Node.js** e 
   - **Painel Administrativo**: Gerenciamento completo de betoneiras (CRUD), usuários e aluguéis.
 - **Catálogo de Equipamentos**: Exibição dos modelos de betoneiras disponíveis.
 - **Sistema de Aluguel**: Funcionalidade para selecionar datas e confirmar o aluguel.
-- **Design Responsivo**: Interface adaptável para diferentes tamanhos de tela.
 - **Atualizações em Tempo Real**: Catálogo de betoneiras e status atualizados instantaneamente via WebSockets.
+
+---
+
+## 📸 Screenshots
+
+| Login | Painel do Cliente | Novo Aluguel (Passo 1) |
+| :---: | :---: | :---: |
+| ![Tela de Login](./screenshots/login.png) | ![Painel do Cliente](./screenshots/home-client.png) | ![Novo Aluguel - Passo 1](./screenshots/new-rent-client-step-1.png) |
+
+| Novo Aluguel (Passo 2) | Novo Aluguel (Passo 3) | Histórico do Cliente |
+| :---: | :---: | :---: |
+| ![Novo Aluguel - Passo 2](./screenshots/new-rent-client-step-2.png) | ![Novo Aluguel - Passo 3](./screenshots/new-rent-client-step-3.png) | ![Histórico do Cliente](./screenshots/history-client.png) |
+
+| Painel do Admin | Gerenciamento de Betoneiras | Gerenciamento de Aluguéis |
+| :---: | :---: | :---: |
+| ![Painel do Admin](./screenshots/home-admin.png) | ![Gerenciamento de Betoneiras](./screenshots/mixers-admin.png) | ![Gerenciamento de Aluguéis](./screenshots/rents-admin.png) |
 
 ---
 
@@ -131,7 +165,7 @@ cd concrete_mixer_rental
     ```bash
     cp .env.example .env
     ```
-    O arquivo `.env` já virá com os valores padrão para `DATABASE_URL` e `JWT_SECRET`.
+    O arquivo `.env` já virá com os valores padrão para `DATABASE_URL` e `JWT_SECRET`. 
 
 4.  **Execute as Migrações do Banco de Dados:**
     O Prisma usará o schema para criar o banco de dados SQLite e suas tabelas.
@@ -260,6 +294,23 @@ A API REST está documentada abaixo.
 | `GET` | `/api/rentals` | **(Admin)** Lista todos os aluguéis. |
 | `GET` | `/api/rentals/:id` | Busca um aluguel específico por ID. |
 | `GET` | `/api/rentals/user/:userId` | Lista todos os aluguéis de um usuário. |
+
+---
+
+## 🔮 Próximos Passos (MVP)
+
+Para transformar este protótipo em um MVP (Produto Mínimo Viável), as seguintes funcionalidades seriam implementadas:
+
+- **Integração com Meios de Pagamento**: Implementar um gateway de pagamento (como Stripe ou Mercado Pago) para automatizar a cobrança dos aluguéis.
+- **Substituição do SQLite por PostgreSQL**: Migrar o banco de dados para PostgreSQL para maior escalabilidade e robustez em ambiente de produção.
+- **Reestruturação do Login e Segurança**: 
+  - O cadastro de novos usuários exigiria confirmação por e-mail.
+  - A recuperação de senha seria feita através de um link enviado para o e-mail do usuário.
+  - O administrador não teria mais acesso direto aos dados sensíveis dos usuários, garantindo maior privacidade e conformidade com a LGPD.
+- **Notificações por Email**: Envio de confirmações de aluguel, lembretes e outras comunicações importantes.
+- **Avaliações e Comentários**: Sistema para que os clientes possam avaliar os equipamentos e o serviço.
+- **Criação de uma versão mobile**: Desenvolver um aplicativo móvel nativo (foco em desenvolvimento híbrido) para iOS e Android, expandindo o alcance da plataforma.
+- **Deploy**: Hospedar a aplicação em um serviço de nuvem (como Vercel ou Netlify para o frontend e Heroku ou Render para o backend).
 
 ---
 

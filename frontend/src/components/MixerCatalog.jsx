@@ -123,7 +123,7 @@ export const MixerCatalog = () => {
 
   const fetchMixers = async () => {
     try {
-      const response = await axios.get('http://localhost:3001/mixers');
+      const response = await axios.get('http://localhost:3001/api/mixers');
       setMixers(response.data);
     } catch (err) {
       setError('Erro ao carregar o catálogo de betoneiras.');

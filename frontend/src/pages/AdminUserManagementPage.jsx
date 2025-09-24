@@ -73,7 +73,7 @@ export const AdminUserManagementPage = () => {
   const fetchUsers = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.get('http://localhost:3001/users', {
+      const response = await axios.get('http://localhost:3001/api/users', {
         headers: { Authorization: `Bearer ${token}` }
       });
       setUsers(response.data);
@@ -93,7 +93,7 @@ export const AdminUserManagementPage = () => {
     if (newPassword) {
       try {
         const token = localStorage.getItem('token');
-        await axios.put(`http://localhost:3001/users/${userId}/password`, 
+        await axios.put(`http://localhost:3001/api/users/${userId}/password`, 
           { password: newPassword },
           {
             headers: { Authorization: `Bearer ${token}` }
@@ -110,7 +110,7 @@ export const AdminUserManagementPage = () => {
     if (window.confirm('Tem certeza que deseja deletar este usuário? Esta ação não pode ser desfeita.')) {
       try {
         const token = localStorage.getItem('token');
-        await axios.delete(`http://localhost:3001/users/${userId}`, {
+        await axios.delete(`http://localhost:3001/api/users/${userId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         fetchUsers();

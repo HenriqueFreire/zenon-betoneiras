@@ -12,7 +12,7 @@ class RentalService {
     return prisma.$transaction(async (tx) => {
       const availability = await this.getMixerAvailabilityDetails(concreteMixerSerialCode, tx);
 
-      if (availability.effectiveStatus === 'em_manutenção') {
+      if (availability.effectiveStatus === 'em manutenção') {
         throw new Error('A betoneira selecionada está em manutenção e não pode ser alugada.');
       }
 
@@ -138,7 +138,7 @@ class RentalService {
 
     let effectiveStatus = concreteMixer.status;
 
-    if (concreteMixer.status !== 'em_manutenção') {
+    if (concreteMixer.status !== 'em manutenção') {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 

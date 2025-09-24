@@ -14,7 +14,7 @@ export const AdminRoute = () => {
 
   
   // Se não estiver logado ou se a função não for 'admin', redireciona para a home
-  if (!isLoggedIn || user?.role !== 'admin') {
+  if (!isLoggedIn || (user?.role || '').toLowerCase() !== 'admin') {
     
     return <Navigate to="/" replace />;
   }

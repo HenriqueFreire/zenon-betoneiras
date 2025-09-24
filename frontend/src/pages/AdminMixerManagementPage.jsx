@@ -74,7 +74,7 @@ export const AdminMixerManagementPage = () => {
 
   const fetchMixers = async () => {
     try {
-      const response = await axios.get('http://localhost:3001/mixers');
+      const response = await axios.get('http://localhost:3001/api/mixers');
       setMixers(response.data);
     } catch (err) {
       setError('Erro ao carregar betoneiras: ' + err.message);
@@ -100,7 +100,7 @@ export const AdminMixerManagementPage = () => {
   const handleDeleteMixer = async (serialCode) => {
     if (window.confirm('Tem certeza que deseja deletar esta betoneira?')) {
       try {
-        await axios.delete(`http://localhost:3001/mixers/${serialCode}`);
+        await axios.delete(`http://localhost:3001/api/mixers/${serialCode}`);
         fetchMixers();
       } catch (err) {
         setError('Erro ao deletar betoneira: ' + err.message);
@@ -111,9 +111,9 @@ export const AdminMixerManagementPage = () => {
   const handleSaveMixer = async (mixerData) => {
     try {
       if (currentMixer) {
-        await axios.put(`http://localhost:3001/mixers/${currentMixer.serialCode}`, mixerData);
+        await axios.put(`http://localhost:3001/api/mixers/${currentMixer.serialCode}`, mixerData);
       } else {
-        await axios.post('http://localhost:3001/mixers', mixerData);
+        await axios.post('http://localhost:3001/api/mixers', mixerData);
       }
       setIsModalOpen(false);
       fetchMixers();

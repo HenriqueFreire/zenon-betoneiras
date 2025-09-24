@@ -19,7 +19,7 @@ export function authenticateToken(req, res, next) {
   }
 
   // Verifica a validade do token
-  jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
+  jwt.verify(token, process.env.JWT_SECRET || 'supersecretjwtkey', (err, user) => {
     // Se o token for inválido (expirado, malformado, etc.), retorna um erro 403 (Proibido)
     if (err) {
       return res.status(403).json({ error: 'Token inválido ou expirado.' });

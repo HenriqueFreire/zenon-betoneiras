@@ -51,7 +51,7 @@ export const RentalDatePicker = ({ mixerSerialCode, onDatesChange }) => {
 
       try {
         setLoadingDates(true);
-        const response = await axios.get(`http://localhost:3001/rentals/mixer/${mixerSerialCode}/availability`);
+        const response = await axios.get(`http://localhost:3001/api/rentals/mixer/${mixerSerialCode}/availability`);
         const { excludedDates: backendExcludedDates } = response.data;
 
         // Converte as strings de data para objetos Date

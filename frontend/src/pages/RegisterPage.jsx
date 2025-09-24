@@ -41,7 +41,7 @@ export const RegisterPage = () => {
     }
 
     try {
-      await axios.post('http://localhost:3001/users/register', {
+      await axios.post('http://localhost:3001/api/users/register', {
         name,
         email,
         password,

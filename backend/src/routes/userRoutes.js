@@ -45,13 +45,18 @@ router.get('/', authenticateToken, authorizeAdmin, async (req, res, next) => {
 });
 
 // Rota para buscar um usuário por ID (Protegida - Admin)
-router.get('/:id', authenticateToken, authorizeAdmin, async (req, res, next) => {
+router.get('/:id', authenticateToken, async (req, res, next) => {
   try {
-    const user = await userService.getUserById(req.params.id);
-    if (user) {
-      res.json(user);
+    // Verifica se o usuário logado está tentando acessar seu próprio perfil ou se é um admin
+    if (req.user.userId === req.params.id || req.user.role === 'ADMIN') {
+      const user = await userService.getUserById(req.params.id);
+      if (user) {
+        res.json(user);
+      } else {
+        res.status(404).json({ error: 'Usuário não encontrado.' });
+      }
     } else {
-      res.status(404).json({ error: 'Usuário não encontrado.' });
+      res.status(403).json({ error: 'Acesso negado.' });
     }
   } catch (error) {
     next(error);

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { rentalService } from '../services/rentalService.js';
 import { authenticateToken } from '../middleware/authenticateToken.js';
 import { authorizeAdmin } from '../middleware/authorizeAdmin.js';
+import { authorizeRentalOwner } from '../middleware/authorizeRentalOwner.js';
 import { validate } from '../middleware/validateRequest.js';
 import { createRentalSchema } from '../lib/validators/rentalValidators.js';
 
@@ -11,7 +12,7 @@ export const router = Router();
 router.post('/', authenticateToken, validate(createRentalSchema), async (req, res, next) => {
   try {
     // Adiciona o ID do usuário logado ao corpo da requisição para garantir que o aluguel seja associado a ele.
-    const rentalData = { ...req.body, userId: req.user.id };
+    const rentalData = { ...req.body, userId: req.user.userId };
     const rental = await rentalService.createRental(rentalData);
     res.status(201).json(rental);
   } catch (error) {
@@ -40,7 +41,7 @@ router.get('/:id', authenticateToken, authorizeRentalOwner, (req, res) => {
 router.get('/user/:userId', authenticateToken, async (req, res) => {
   try {
     // Verifica se o usuário logado está tentando acessar seus próprios aluguéis ou se é um admin
-    if (req.user.id === req.params.userId || req.user.role === 'ADMIN') {
+    if (req.user.userId === req.params.userId || req.user.role === 'ADMIN') {
       const rentals = await rentalService.getRentalsByUserId(req.params.userId);
       res.json(rentals);
     } else {

@@ -60,7 +60,7 @@ export const NewRentalPage = () => {
 
     const fetchMixerDetails = async () => {
       try {
-        const response = await axios.get(`http://localhost:3001/mixers/${concreteMixerSerialCode}`);
+        const response = await axios.get(`http://localhost:3001/api/mixers/${concreteMixerSerialCode}`);
         setMixer(response.data);
       } catch (err) {
         setError('Erro ao carregar detalhes da betoneira.');

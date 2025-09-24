@@ -56,7 +56,7 @@ export const HistoryPage = () => {
       }
 
       try {
-        const response = await axios.get(`http://localhost:3001/rentals/user/${userId}`, {
+        const response = await axios.get(`http://localhost:3001/api/rentals/user/${userId}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -88,7 +88,7 @@ export const HistoryPage = () => {
           <RentalCard key={rental.id}>
             <h3>Aluguel ID: {rental.id}</h3>
             <p><span>Betoneira:</span> {rental.concreteMixer?.model}</p>
-            <p><span>Endereço de Entrega:</span> {rental.deliveryAddress.street}, {rental.deliveryAddress.number} {rental.deliveryAddress.complement && `(${rental.deliveryAddress.complement})`} - {rental.deliveryAddress.neighborhood}, {rental.deliveryAddress.city} - {rental.deliveryAddress.state}, {rental.deliveryAddress.zipCode}</p>
+            <p><span>Endereço de Entrega:</span> {rental.address.street}, {rental.address.number} {rental.address.complement && `(${rental.address.complement})`} - {rental.address.neighborhood}, {rental.address.city} - {rental.address.state}, {rental.address.zipCode}</p>
             <p><span>Período:</span> {new Date(rental.startDate).toLocaleDateString()} - {new Date(rental.endDate).toLocaleDateString()}</p>
             <p><span>Preço Total:</span> R$ {rental.totalPriceBrl.toFixed(2)}</p>
             <p><span>Status:</span> {rental.status}</p>

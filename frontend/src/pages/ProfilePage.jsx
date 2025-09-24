@@ -81,7 +81,7 @@ export const ProfilePage = () => {
       }
 
       try {
-        const response = await axios.get(`http://localhost:3001/users/${userId}`, {
+        const response = await axios.get(`http://localhost:3001/api/users/${userId}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -127,7 +127,7 @@ export const ProfilePage = () => {
     }
 
     try {
-      const response = await axios.put(`http://localhost:3001/users/${userId}`,
+      const response = await axios.put(`http://localhost:3001/api/users/${userId}`,
         updateData,
         {
           headers: {

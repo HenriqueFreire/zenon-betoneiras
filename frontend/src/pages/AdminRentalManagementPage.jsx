@@ -75,12 +75,12 @@ export const AdminRentalManagementPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentRental, setCurrentRental] = useState(null);
 
-  const socket = useSocket(); // Usar o hook useSocket
+  const { socket } = useSocket(); // Usar o hook useSocket
 
   const fetchRentals = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.get('http://localhost:3001/rentals', {
+      const response = await axios.get('http://localhost:3001/api/rentals', {
         headers: { Authorization: `Bearer ${token}` }
       });
       setRentals(response.data);
@@ -123,7 +123,7 @@ export const AdminRentalManagementPage = () => {
     try {
       const token = localStorage.getItem('token');
       if (currentRental) {
-        await axios.put(`http://localhost:3001/rentals/${currentRental.id}`, rentalData, {
+        await axios.put(`http://localhost:3001/api/rentals/${currentRental.id}`, rentalData, {
           headers: { Authorization: `Bearer ${token}` }
         });
       }

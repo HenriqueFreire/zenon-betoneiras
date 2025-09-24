@@ -60,7 +60,7 @@ export const PaymentPage = () => {
           // Cria o aluguel no backend APÓS o pagamento simulado ser bem-sucedido
           const token = localStorage.getItem('token');
           await axios.post(
-            'http://localhost:3001/rentals',
+            'http://localhost:3001/api/rentals',
             rentalData,
             {
               headers: { Authorization: `Bearer ${token}` },
